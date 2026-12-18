@@ -1,0 +1,2 @@
+// contact: dev@example.com
+public class Order { int total = 5; String url = "https://example.com/api"; }

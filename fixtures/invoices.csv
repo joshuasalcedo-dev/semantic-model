@@ -1,0 +1,5 @@
+invoice,customer,total,due,notes
+INV-1,"Reyes, Ana","1,200.50",2026-02-01,"said ""ok"""
+INV-2,Ben,99.00,2026-02-03,"two
+lines"
+INV-3,Zoë 日本,15.00,2026-02-05,

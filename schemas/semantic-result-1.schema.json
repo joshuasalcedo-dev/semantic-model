@@ -1,0 +1,2069 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "semantic-result-1.schema.json",
+  "title": "semantic-result/1",
+  "description": "What every command writes with --format json or yaml. Items of a main list hold only the chosen fields when --fields is used.",
+  "type": "object",
+  "required": [
+    "contract",
+    "operation",
+    "result",
+    "diagnostics"
+  ],
+  "properties": {
+    "contract": {
+      "const": "semantic-result/1"
+    },
+    "operation": {
+      "enum": [
+        "identify",
+        "detect",
+        "scan",
+        "parse",
+        "discover",
+        "profile",
+        "columns",
+        "patterns",
+        "variables",
+        "infer",
+        "infer entity",
+        "infer relationships",
+        "infer constraints",
+        "schemaorg search",
+        "schemaorg describe",
+        "schemaorg property",
+        "schemaorg properties",
+        "schemaorg suggest",
+        "schemaorg match",
+        "generate sql",
+        "generate java",
+        "generate json-schema",
+        "generate openapi",
+        "generate mermaid",
+        "generate model",
+        "validate value",
+        "validate model",
+        "validate schema",
+        "validate record",
+        "compare",
+        "collections"
+      ]
+    },
+    "result": {
+      "type": "object"
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "severity",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "error"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "input": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/input"
+        },
+        {
+          "type": "object",
+          "required": [
+            "before",
+            "after"
+          ],
+          "properties": {
+            "before": {
+              "$ref": "#/$defs/input"
+            },
+            "after": {
+              "$ref": "#/$defs/input"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "input": {
+      "type": "object",
+      "required": [
+        "source",
+        "format",
+        "formatBasis",
+        "bytesRead",
+        "truncated"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "inline",
+            "stdin",
+            "file",
+            "folder"
+          ]
+        },
+        "format": {
+          "type": "string"
+        },
+        "extracted": {
+          "description": "Present when the text was taken out of a file that is not text.",
+          "type": "object",
+          "required": ["by", "parts", "withoutText"],
+          "properties": {
+            "by": { "type": "string" },
+            "parts": { "type": "integer", "minimum": 0 },
+            "withoutText": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
+        },
+        "formatBasis": {
+          "enum": [
+            "option",
+            "extension",
+            "content"
+          ]
+        },
+        "bytesRead": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "formats": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "skipped": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "identify"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "recognized",
+              "physicalType",
+              "type",
+              "alternatives"
+            ],
+            "properties": {
+              "recognized": {
+                "type": "boolean"
+              },
+              "physicalType": {
+                "type": "string"
+              },
+              "type": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "alternatives": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "confidence",
+                    "sensitive"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "confidence": {
+                      "type": "number"
+                    },
+                    "sensitive": {
+                      "type": "boolean"
+                    },
+                    "note": {
+                      "type": "string"
+                    },
+                    "preview": {
+                      "type": "string"
+                    },
+                    "normalized": {
+                      "type": "string"
+                    },
+                    "parts": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "sensitive": {
+                "type": "boolean"
+              },
+              "note": {
+                "type": "string"
+              },
+              "preview": {
+                "type": "string"
+              },
+              "normalized": {
+                "type": "string"
+              },
+              "parts": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "detect"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "matches",
+              "total",
+              "returned",
+              "counts",
+              "offsets"
+            ],
+            "properties": {
+              "matches": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returned": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "counts": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "offsets": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "scan"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "matches",
+              "total",
+              "returned",
+              "counts",
+              "offsets"
+            ],
+            "properties": {
+              "matches": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returned": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "counts": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "offsets": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "parse"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "parsed"
+            ],
+            "properties": {
+              "parsed": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "normalized": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "parts": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "note": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "discover"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "sampling",
+              "rejected",
+              "collections",
+              "findings",
+              "duplicates",
+              "total",
+              "returned"
+            ],
+            "properties": {
+              "sampling": {
+                "$ref": "semantic-model-1.schema.json#/$defs/sampling"
+              },
+              "rejected": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "collections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "records",
+                    "paths",
+                    "exactCopies"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "records": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "paths": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "exactCopies": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "findings": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "duplicates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "certainty",
+                    "basis",
+                    "records"
+                  ],
+                  "properties": {
+                    "certainty": {
+                      "enum": [
+                        "exact",
+                        "suspected"
+                      ]
+                    },
+                    "basis": {
+                      "type": "string"
+                    },
+                    "records": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "collection": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returned": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "profile"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "sampling",
+              "rejected",
+              "collections",
+              "fields",
+              "denominators",
+              "total",
+              "returned"
+            ],
+            "properties": {
+              "sampling": {
+                "$ref": "semantic-model-1.schema.json#/$defs/sampling"
+              },
+              "rejected": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "collections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "records",
+                    "paths",
+                    "exactCopies"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "records": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "paths": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "exactCopies": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "denominators": {
+                "type": "string"
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returned": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "columns"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "sampling",
+              "columns",
+              "total",
+              "returned"
+            ],
+            "properties": {
+              "sampling": {
+                "$ref": "semantic-model-1.schema.json#/$defs/sampling"
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returned": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "patterns"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "patterns",
+              "total",
+              "returned"
+            ],
+            "properties": {
+              "patterns": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returned": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sampling": {
+                "$ref": "semantic-model-1.schema.json#/$defs/sampling"
+              },
+              "notation": {
+                "type": "string"
+              },
+              "messages": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unmatched": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "variables"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "messages",
+              "templates",
+              "offsets",
+              "total",
+              "returned"
+            ],
+            "properties": {
+              "messages": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "templates": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "offsets": {
+                "type": "string"
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returned": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "infer"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "$ref": "semantic-model-1.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "infer entity"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "name",
+              "sampling",
+              "entities"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "sampling": {
+                "$ref": "semantic-model-1.schema.json#/$defs/sampling"
+              },
+              "entities": {
+                "type": "array",
+                "items": {
+                  "$ref": "semantic-model-1.schema.json#/$defs/entity"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "infer relationships"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "name",
+              "sampling",
+              "relationships"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "sampling": {
+                "$ref": "semantic-model-1.schema.json#/$defs/sampling"
+              },
+              "relationships": {
+                "type": "array",
+                "items": {
+                  "$ref": "semantic-model-1.schema.json#/$defs/relationship"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "infer constraints"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "name",
+              "sampling",
+              "constraints",
+              "inferences"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "sampling": {
+                "$ref": "semantic-model-1.schema.json#/$defs/sampling"
+              },
+              "constraints": {
+                "type": "array",
+                "items": {
+                  "$ref": "semantic-model-1.schema.json#/$defs/constraint"
+                }
+              },
+              "inferences": {
+                "type": "array",
+                "items": {
+                  "$ref": "semantic-model-1.schema.json#/$defs/inference"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "schemaorg search"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "vocabulary",
+              "matches",
+              "total",
+              "returned"
+            ],
+            "properties": {
+              "vocabulary": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "version"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "matches": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returned": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "schemaorg describe"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "vocabulary"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "schemaorg property"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "vocabulary",
+                  "kind",
+                  "name",
+                  "description",
+                  "url",
+                  "expectedTypes",
+                  "usedOn"
+                ],
+                "properties": {
+                  "vocabulary": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "version"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "kind": {
+                    "const": "property"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "expectedTypes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "usedOn": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "inverseOf": {
+                    "type": "string"
+                  },
+                  "supersededBy": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "vocabulary",
+                  "found",
+                  "reason",
+                  "similar"
+                ],
+                "properties": {
+                  "vocabulary": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "version"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "found": {
+                    "const": false
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "similar": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "schemaorg properties"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "vocabulary",
+                  "type",
+                  "properties",
+                  "total",
+                  "returned"
+                ],
+                "properties": {
+                  "vocabulary": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "version"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "properties": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "total": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "returned": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "vocabulary",
+                  "found",
+                  "reason",
+                  "similar"
+                ],
+                "properties": {
+                  "vocabulary": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "version"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "found": {
+                    "const": false
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "similar": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "schemaorg suggest"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "vocabulary",
+              "suggestions",
+              "note",
+              "total",
+              "returned"
+            ],
+            "properties": {
+              "vocabulary": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "version"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "suggestions": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "note": {
+                "type": "string"
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returned": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "schemaorg match"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "vocabulary",
+              "matches",
+              "note",
+              "total",
+              "returned"
+            ],
+            "properties": {
+              "vocabulary": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "version"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "matches": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "note": {
+                "type": "string"
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returned": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "generate sql"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "kind",
+              "dialect",
+              "generated",
+              "assumptions"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "dialect": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "generated": {
+                "type": "boolean"
+              },
+              "assumptions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "source": {
+                "type": "string"
+              },
+              "document": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "generate java"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "kind",
+              "dialect",
+              "generated",
+              "assumptions"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "dialect": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "generated": {
+                "type": "boolean"
+              },
+              "assumptions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "source": {
+                "type": "string"
+              },
+              "document": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "generate json-schema"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "kind",
+              "dialect",
+              "generated",
+              "assumptions"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "dialect": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "generated": {
+                "type": "boolean"
+              },
+              "assumptions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "source": {
+                "type": "string"
+              },
+              "document": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "generate openapi"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "kind",
+              "dialect",
+              "generated",
+              "assumptions"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "dialect": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "generated": {
+                "type": "boolean"
+              },
+              "assumptions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "source": {
+                "type": "string"
+              },
+              "document": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "generate mermaid"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "kind",
+              "dialect",
+              "generated",
+              "assumptions"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "dialect": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "generated": {
+                "type": "boolean"
+              },
+              "assumptions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "source": {
+                "type": "string"
+              },
+              "document": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "generate model"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "kind",
+              "dialect",
+              "generated",
+              "assumptions"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "dialect": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "generated": {
+                "type": "boolean"
+              },
+              "assumptions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "source": {
+                "type": "string"
+              },
+              "document": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "validate value"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "valid",
+              "type"
+            ],
+            "properties": {
+              "valid": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "validate model"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "valid",
+              "errors",
+              "warnings",
+              "entities",
+              "relationships",
+              "constraints",
+              "problems",
+              "total",
+              "returned"
+            ],
+            "properties": {
+              "valid": {
+                "type": "boolean"
+              },
+              "errors": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "warnings": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "entities": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "relationships": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "constraints": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "problems": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "severity",
+                    "code",
+                    "at",
+                    "message"
+                  ],
+                  "properties": {
+                    "severity": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returned": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "validate schema"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "valid",
+              "errors",
+              "warnings",
+              "entities",
+              "relationships",
+              "constraints",
+              "problems",
+              "total",
+              "returned"
+            ],
+            "properties": {
+              "valid": {
+                "type": "boolean"
+              },
+              "errors": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "warnings": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "entities": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "relationships": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "constraints": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "problems": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "severity",
+                    "code",
+                    "at",
+                    "message"
+                  ],
+                  "properties": {
+                    "severity": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returned": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "validate record"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "valid",
+              "records",
+              "invalidRecords",
+              "malformed",
+              "complete",
+              "counts",
+              "violations",
+              "total",
+              "returned"
+            ],
+            "properties": {
+              "valid": {
+                "type": "boolean"
+              },
+              "records": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "invalidRecords": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "malformed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "complete": {
+                "type": "boolean"
+              },
+              "counts": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "violations": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returned": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "compare"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "comparing",
+              "identical",
+              "confirmed",
+              "speculative",
+              "breaking",
+              "changes",
+              "total",
+              "returned"
+            ],
+            "properties": {
+              "comparing": {
+                "enum": [
+                  "record",
+                  "schema",
+                  "data"
+                ]
+              },
+              "identical": {
+                "type": "boolean"
+              },
+              "confirmed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "speculative": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "breaking": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returned": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "collections"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "sampling",
+              "collections",
+              "note",
+              "total",
+              "returned"
+            ],
+            "properties": {
+              "sampling": {
+                "$ref": "semantic-model-1.schema.json#/$defs/sampling"
+              },
+              "collections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "of": {
+                      "enum": [
+                        "records",
+                        "values",
+                        "mixed"
+                      ]
+                    },
+                    "nested": {
+                      "type": "boolean"
+                    },
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "lists": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "fewest": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "most": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "verdict": {
+                      "enum": [
+                        "same",
+                        "alike",
+                        "mixed",
+                        "empty"
+                      ]
+                    },
+                    "shapes": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "sameShape": {
+                      "type": "number"
+                    },
+                    "fields": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "shared": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "variesBy": {
+                      "type": "string"
+                    },
+                    "like": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "note": {
+                "type": "string"
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returned": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  ]
+}

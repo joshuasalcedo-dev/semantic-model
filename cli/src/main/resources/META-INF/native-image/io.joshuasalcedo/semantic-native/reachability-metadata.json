@@ -1,0 +1,12 @@
+{
+  "resources": [
+    {"glob": "io/joshuasalcedo/semantic/*"},
+    {"glob": "META-INF/jline/providers/*"}
+  ],
+  "foreign": {
+    "downcalls": [
+      {"returnType": "void*", "parameterTypes": []},
+      {"returnType": "void*", "parameterTypes": ["void*", "void*"]}
+    ]
+  }
+}

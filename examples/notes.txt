@@ -1,0 +1,2 @@
+Called Jane at (555) 123-4567 about invoice INV-2041.
+She will pay $1,299.00 by 2026-02-15 and wants the receipt at jane@example.com.

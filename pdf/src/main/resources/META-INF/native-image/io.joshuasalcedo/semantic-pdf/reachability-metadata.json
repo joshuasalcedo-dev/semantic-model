@@ -1,0 +1,262 @@
+{
+ "reflection": [
+  {
+   "type": "java.awt.image.BufferedImage",
+   "jniAccessible": true,
+   "fields": [
+    {
+     "name": "colorModel"
+    },
+    {
+     "name": "imageType"
+    },
+    {
+     "name": "raster"
+    }
+   ],
+   "methods": [
+    {
+     "name": "getRGB",
+     "parameterTypes": [
+      "int",
+      "int",
+      "int",
+      "int",
+      "int[]",
+      "int",
+      "int"
+     ]
+    },
+    {
+     "name": "setRGB",
+     "parameterTypes": [
+      "int",
+      "int",
+      "int",
+      "int",
+      "int[]",
+      "int",
+      "int"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "java.awt.image.ColorModel",
+   "jniAccessible": true,
+   "fields": [
+    {
+     "name": "colorSpace"
+    },
+    {
+     "name": "colorSpaceType"
+    },
+    {
+     "name": "isAlphaPremultiplied"
+    },
+    {
+     "name": "is_sRGB"
+    },
+    {
+     "name": "nBits"
+    },
+    {
+     "name": "numComponents"
+    },
+    {
+     "name": "supportsAlpha"
+    },
+    {
+     "name": "transparency"
+    }
+   ],
+   "methods": [
+    {
+     "name": "getRGBdefault",
+     "parameterTypes": []
+    }
+   ]
+  },
+  {
+   "type": "java.awt.image.Raster",
+   "jniAccessible": true,
+   "fields": [
+    {
+     "name": "dataBuffer"
+    },
+    {
+     "name": "height"
+    },
+    {
+     "name": "minX"
+    },
+    {
+     "name": "minY"
+    },
+    {
+     "name": "numBands"
+    },
+    {
+     "name": "numDataElements"
+    },
+    {
+     "name": "sampleModel"
+    },
+    {
+     "name": "sampleModelTranslateX"
+    },
+    {
+     "name": "sampleModelTranslateY"
+    },
+    {
+     "name": "width"
+    }
+   ]
+  },
+  {
+   "type": "java.awt.image.SampleModel",
+   "jniAccessible": true,
+   "fields": [
+    {
+     "name": "height"
+    },
+    {
+     "name": "width"
+    }
+   ],
+   "methods": [
+    {
+     "name": "getPixels",
+     "parameterTypes": [
+      "int",
+      "int",
+      "int",
+      "int",
+      "int[]",
+      "java.awt.image.DataBuffer"
+     ]
+    },
+    {
+     "name": "setPixels",
+     "parameterTypes": [
+      "int",
+      "int",
+      "int",
+      "int",
+      "int[]",
+      "java.awt.image.DataBuffer"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "java.awt.image.SinglePixelPackedSampleModel",
+   "jniAccessible": true,
+   "fields": [
+    {
+     "name": "bitMasks"
+    },
+    {
+     "name": "bitOffsets"
+    },
+    {
+     "name": "bitSizes"
+    },
+    {
+     "name": "maxBitSize"
+    }
+   ]
+  },
+  {
+   "type": "org.apache.commons.logging.LogFactory"
+  },
+  {
+   "type": "org.apache.commons.logging.impl.Jdk14Logger",
+   "methods": [
+    {
+     "name": "<init>",
+     "parameterTypes": [
+      "java.lang.String"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "org.apache.commons.logging.impl.Log4jApiLogFactory"
+  },
+  {
+   "type": "org.apache.commons.logging.impl.LogFactoryImpl",
+   "methods": [
+    {
+     "name": "<init>",
+     "parameterTypes": []
+    }
+   ]
+  },
+  {
+   "type": "org.apache.commons.logging.impl.Slf4jLogFactory"
+  },
+  {
+   "type": "org.apache.commons.logging.impl.WeakHashtable",
+   "methods": [
+    {
+     "name": "<init>",
+     "parameterTypes": []
+    }
+   ]
+  },
+  {
+   "type": "sun.awt.image.IntegerComponentRaster",
+   "jniAccessible": true,
+   "fields": [
+    {
+     "name": "data"
+    },
+    {
+     "name": "dataOffsets"
+    },
+    {
+     "name": "pixelStride"
+    },
+    {
+     "name": "scanlineStride"
+    },
+    {
+     "name": "type"
+    }
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "glob": "META-INF/services/org.apache.commons.logging.LogFactory"
+  },
+  {
+   "glob": "commons-logging.properties"
+  },
+  {
+   "glob": "org/apache/fontbox/cmap/Identity-H"
+  },
+  {
+   "glob": "org/apache/pdfbox/resources/glyphlist/additional.txt"
+  },
+  {
+   "glob": "org/apache/pdfbox/resources/glyphlist/glyphlist.txt"
+  },
+  {
+   "glob": "org/apache/pdfbox/resources/glyphlist/zapfdingbats.txt"
+  },
+  {
+   "glob": "org/apache/pdfbox/resources/text/BidiMirroring.txt"
+  },
+  {
+   "glob": "org/apache/pdfbox/resources/**"
+  },
+  {
+   "glob": "org/apache/fontbox/**/*"
+  },
+  {
+   "glob": "org/apache/pdfbox/**/*.properties"
+  }
+ ]
+}

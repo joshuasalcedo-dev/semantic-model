@@ -1,0 +1,7 @@
+semantic-model
+Copyright (c) 2026 Joshua Salcedo. The code is under the MIT License, see LICENSE.
+
+io/joshuasalcedo/semantic/schemaorg.json is made from Schema.org 30.1 (https://schema.org) by
+packaging/vocabulary/build_vocabulary.py, which leaves out fields and shortens the markup of descriptions. Schema.org is
+licensed under Creative Commons Attribution-ShareAlike 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), and so is
+this file. It is not covered by the MIT License.

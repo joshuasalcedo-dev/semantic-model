@@ -1,0 +1,42 @@
+id: semantic
+version: 2.0.0
+description: Discover, describe, validate and generate structured models from existing information.
+executable: semantic
+distributions:
+  windows-native: target/native/semantic.exe
+  windows-bundled-runtime: target/windows/semantic/semantic.exe
+  linux-native: target/linux/semantic
+  linux-bundled-runtime: target/linux/semantic-jvm/bin/semantic
+  jar: java -jar target/semantic.jar
+prerequisites: none, except Java 25 for the JAR
+operations: [identify, detect, scan, parse, discover, collections, profile, columns, patterns, variables, infer, infer entity,
+  infer relationships, infer constraints, schemaorg search, schemaorg describe, schemaorg properties, schemaorg property,
+  schemaorg suggest, schemaorg match, generate sql, generate java, generate json-schema, generate openapi,
+  generate mermaid, generate model, validate value, validate model, validate record, validate schema, compare]
+input:
+  transport: argument, file path, folder, or stdin (-)
+  formats: [text, key-value, csv, tsv, delimited, json, jsonl, yaml, xml, sql, model, json-schema, openapi]
+  textFrom: [pdf]
+  maxBytes: 67108864
+  maxRecords: 1000000
+output:
+  transport: stdout, or a file with --output
+  schema: schemas/semantic-result-1.schema.json
+  modelSchema: schemas/semantic-model-1.schema.json
+  diagnostics: stderr, and in the result
+  exception: generate writes bare source unless --envelope is given
+exitCodes:
+  0: done
+  1: done and the answer is no
+  2: wrong usage
+  3: unusable input
+  4: output not written
+  70: defect in the tool
+sideEffects:
+  reads: stdin or the files named
+  writes: stdout, stderr, the file named with --output, and a temporary file of hashes while counting over a million distinct values
+  network: false
+  executesInput: false
+redaction: sensitive values are masked unless --show-values is given
+example: semantic infer examples/customers.csv
+vocabulary: Schema.org 30.1

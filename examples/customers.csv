@@ -1,0 +1,4 @@
+name,email,age,department
+Joshua,joshua@example.com,30,Engineering
+Mary,mary@example.com,28,Sales
+John,,35,Engineering

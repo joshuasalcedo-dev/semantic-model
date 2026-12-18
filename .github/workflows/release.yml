@@ -1,0 +1,87 @@
+# Builds and checks the command for Windows and Linux. A tag such as v2.0.0 also makes a release of it.
+# Started by hand, the files are only attached to the run. Maven Central is published from a computer: see the README.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          distribution: graalvm-community
+          java-version: 25
+          cache: maven
+      - name: Check that the tag is the version
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          grep -qF "<version>${GITHUB_REF_NAME#v}</version>" pom.xml || {
+            echo "::error::The version in pom.xml is not ${GITHUB_REF_NAME#v}"
+            exit 1
+          }
+      - run: mvn -B verify
+      - run: ./packaging/package-windows.ps1
+      - run: ./packaging/build-native.ps1
+      - name: The same answers from every package
+        shell: bash
+        run: |
+          python packaging/verify.py record target/expected.json java -jar target/semantic.jar
+          python packaging/verify.py compare target/expected.json target/native/semantic.exe
+          python packaging/verify.py compare target/expected.json target/windows/semantic/semantic.exe
+      - run: |
+          New-Item -ItemType Directory dist
+          Copy-Item target/semantic.jar dist
+          Compress-Archive target/native/semantic.exe, LICENSE, NOTICE dist/semantic-windows-x64.zip
+          Compress-Archive target/windows/semantic, LICENSE, NOTICE dist/semantic-windows-x64-with-java.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: semantic-windows
+          path: dist/*
+          if-no-files-found: error
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -f packaging/linux.Dockerfile --output type=local,dest=target/linux .
+      - name: Try it
+        run: |
+          target/linux/semantic infer examples/customers.csv
+          target/linux/semantic-jvm/bin/semantic infer examples/customers.csv
+      - run: |
+          mkdir dist
+          tar czf dist/semantic-linux-x64.tar.gz LICENSE NOTICE -C target/linux semantic
+          tar czf dist/semantic-linux-x64-with-java.tar.gz LICENSE NOTICE -C target/linux semantic-jvm
+      - uses: actions/upload-artifact@v7
+        with:
+          name: semantic-linux
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" files/* --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

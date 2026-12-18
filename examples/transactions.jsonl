@@ -1,0 +1,40 @@
+{"transactionId": "TX-1000", "amount": 10.0, "currency": "USD", "createdAt": "2026-01-01T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1001", "amount": 11.25, "currency": "PHP", "createdAt": "2026-01-02T10:00:00Z", "status": "pending"}
+{"transactionId": "TX-1002", "amount": 12.5, "currency": "USD", "createdAt": "2026-01-03T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1003", "amount": 13.75, "currency": "PHP", "createdAt": "2026-01-04T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1004", "amount": 15.0, "currency": "USD", "createdAt": "2026-01-05T10:00:00Z", "status": "pending"}
+{"transactionId": "TX-1005", "amount": 16.25, "currency": "PHP", "createdAt": "2026-01-06T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1006", "amount": 17.5, "currency": "USD", "createdAt": "2026-01-07T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1007", "amount": 18.75, "currency": "PHP", "createdAt": "2026-01-08T10:00:00Z", "status": "pending"}
+{"transactionId": "TX-1008", "amount": 20.0, "currency": "USD", "createdAt": "2026-01-09T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1009", "amount": 21.25, "currency": "PHP", "createdAt": "2026-01-10T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1010", "amount": 22.5, "currency": "USD", "createdAt": "2026-01-11T10:00:00Z", "status": "pending"}
+{"transactionId": "TX-1011", "amount": 23.75, "currency": "PHP", "createdAt": "2026-01-12T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1012", "amount": 25.0, "currency": "USD", "createdAt": "2026-01-13T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1013", "amount": 26.25, "currency": "PHP", "createdAt": "2026-01-14T10:00:00Z", "status": "pending"}
+{"transactionId": "TX-1014", "amount": 27.5, "currency": "USD", "createdAt": "2026-01-15T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1015", "amount": 28.75, "currency": "PHP", "createdAt": "2026-01-16T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1016", "amount": 30.0, "currency": "USD", "createdAt": "2026-01-17T10:00:00Z", "status": "pending"}
+{"transactionId": "TX-1017", "amount": 31.25, "currency": "PHP", "createdAt": "2026-01-18T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1018", "amount": 32.5, "currency": "USD", "createdAt": "2026-01-19T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1019", "amount": 33.75, "currency": "PHP", "createdAt": "2026-01-20T10:00:00Z", "status": "pending"}
+{"transactionId": "TX-1020", "amount": 35.0, "currency": "USD", "createdAt": "2026-01-21T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1021", "amount": 36.25, "currency": "PHP", "createdAt": "2026-01-22T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1022", "amount": 37.5, "currency": "USD", "createdAt": "2026-01-23T10:00:00Z", "status": "pending"}
+{"transactionId": "TX-1023", "amount": 38.75, "currency": "PHP", "createdAt": "2026-01-24T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1024", "amount": 40.0, "currency": "USD", "createdAt": "2026-01-25T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1025", "amount": 41.25, "currency": "PHP", "createdAt": "2026-01-26T10:00:00Z", "status": "pending"}
+{"transactionId": "TX-1026", "amount": 42.5, "currency": "USD", "createdAt": "2026-01-27T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1027", "amount": 43.75, "currency": "PHP", "createdAt": "2026-01-28T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1028", "amount": 45.0, "currency": "USD", "createdAt": "2026-01-01T10:00:00Z", "status": "pending"}
+{"transactionId": "TX-1029", "amount": 46.25, "currency": "PHP", "createdAt": "2026-01-02T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1030", "amount": 47.5, "currency": "USD", "createdAt": "2026-01-03T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1031", "amount": 48.75, "currency": "PHP", "createdAt": "2026-01-04T10:00:00Z", "status": "pending"}
+{"transactionId": "TX-1032", "amount": 50.0, "currency": "USD", "createdAt": "2026-01-05T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1033", "amount": 51.25, "currency": "PHP", "createdAt": "2026-01-06T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1034", "amount": 52.5, "currency": "USD", "createdAt": "2026-01-07T10:00:00Z", "status": "pending"}
+{"transactionId": "TX-1035", "amount": 53.75, "currency": "PHP", "createdAt": "2026-01-08T10:00:00Z", "status": "settled"}
+{"transactionId": "TX-1036", "amount": 55.0, "currency": "USD", "createdAt": "2026-01-09T10:00:00Z", "status": "settled", "memo": "late fee"}
+{"transactionId": "TX-1037", "amount": 56.25, "currency": "PHP", "createdAt": "2026-01-10T10:00:00Z", "status": "pending", "memo": "late fee"}
+{"transactionId": "TX-1038", "amount": 57.5, "currency": "USD", "createdAt": "2026-01-11T10:00:00Z", "status": "settled", "memo": "late fee"}
+{"transactionId": "TX-1039", "amount": 58.75, "currency": "PHP", "createdAt": "2026-01-12T10:00:00Z", "status": "settled", "memo": "late fee"}

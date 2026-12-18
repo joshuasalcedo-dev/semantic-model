@@ -1,0 +1,10 @@
+{
+  "contract": "semantic-model/1",
+  "entities": [
+    {"name": "Customer", "properties": [{"name": "email", "type": "string", "semanticType": "email", "required": false, "length": 320},
+      {"name": "department", "type": "string"}]}
+  ],
+  "constraints": [
+    {"kind": "enum", "entity": "Customer", "properties": ["department"], "values": ["Engineering", "Sales", "Legal"]}
+  ]
+}

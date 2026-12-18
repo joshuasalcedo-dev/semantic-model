@@ -1,0 +1,12 @@
+- workOrder: "000123"
+  facility: {code: FAC-01, name: North Plant}
+  opened: 2026-01-05
+  priority: high
+  tasks:
+  - {step: 1, done: true}
+  - {step: 2, done: false}
+- workOrder: "000124"
+  facility: {code: FAC-02, name: South Plant}
+  opened: 2026-01-09
+  priority: low
+  tasks: []

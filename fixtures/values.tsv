@@ -1,0 +1,87 @@
+email	jane@example.com
+email	first.last+tag@sub.example.co.uk
+email	JANE@EXAMPLE.ORG
+-	jane@example
+-	@ example.com
+phone	+63 917 555 0142
+phone	+1 (212) 555-0187
+phone	(555) 123-4567
+phone	555-123-4567
+phone	0917 555 0142
+-	12-34
+-	123-45
+money	149.99 USD
+money	USD 20
+money	$1,299.00
+money	₱1,500.50
+money	€20
+money	-5.00 EUR
+-	all 5
+-	try 20
+currency	USD
+currency	PHP
+-	ZZZ
+quantity	2.5 kg
+quantity	10 pcs
+quantity	3 hours
+measurement-unit	kg
+measurement-unit	km
+percentage	12.5%
+address	12 Main Street, Springfield, IL 62701
+address	221B Baker Street, London
+address	1600 Pennsylvania Ave
+-	Main Street
+url	https://example.com/a?b=1
+url	ftp://files.example.com/x
+-	example
+domain	example.com
+uuid	550e8400-e29b-41d4-a716-446655440000
+-	550e8400-e29b-41d4-a716
+date	2026-01-31
+date	31/12/2026
+date	January 31, 2026
+date	31 Jan 2026
+-	2026-02-31
+-	99/99/2026
+relative-date	tomorrow
+relative-date	next Friday
+relative-date	in 3 days
+timestamp	2026-01-31T10:00:00Z
+timestamp	2026-01-31T10:00:00+08:00
+timestamp	2026-01-31 10:00:00
+-	2026-01-31 25:00:00
+time	10:30
+time	3:45 PM
+ip-address	192.168.0.1
+ip-address	2001:db8::1
+-	999.1.1.1
+mac-address	00:1B:44:11:3A:B7
+coordinates	14.5995, 120.9842
+-	95.5, 200.1
+business-id	INV-123
+business-id	PO-2026-0042
+business-id	SKU00981
+-	UTF-8
+-	ISO-8601
+-	SHA-256
+iban	GB82 WEST 1234 5698 7654 32
+-	GB82 WEST 1234 5698 7654 33
+card-number	4111 1111 1111 1111
+-	4111 1111 1111 1112
+version	v1.2.3
+version	2.0.0-rc.1
+color	#ff8800
+country	Philippines
+gender	female
+payment-terms	Net 30
+secret	sk_live_abcdefghijklmnop
+secret	AKIAABCDEFGHIJKLMNOP
+secret	Bearer abcdefghijklmnop1234
+-	000123
+-	42
+-	Engineering
+-	Joshua
+-	hello there
+-	open
+-	Pending
+-	Room 12
