@@ -1,6 +1,6 @@
 # semantic
 
-[![Maven Central](https://img.shields.io/maven-central/v/io.joshuasalcedo/semantic-core)](https://central.sonatype.com/artifact/io.joshuasalcedo/semantic-core)
+> **Status:** 2.0.0 is not released yet, so there are no files to download and it is not on Maven Central. Until then, [build it](#build).
 
 One command that finds the structure in existing information: what a value is, what a file holds, what model would describe it, and what changed between two versions. It reads input, writes one result and exits. It works offline, and never runs SQL, scripts or generated code.
 
@@ -68,6 +68,8 @@ semantic validate value "jane@example.com" --type email
 semantic discover examples/customers.csv --format table
 semantic collections examples/dataset.json --format table
 semantic collections examples --format table
+semantic check examples/customers.csv --format table
+semantic check examples
 semantic profile examples/transactions.jsonl --sample 10
 semantic profile examples/dataset.json --collection orders
 semantic columns examples/dataset.json --format table
@@ -152,6 +154,23 @@ A list is a group of like things, so each one is treated as a collection, wherev
 - **A folder** is one input. Files whose records share at least 80% of their fields are one collection, named after the files, or after the folder when their names are only dates and numbers. Hidden files are left out; PDFs, images and plain text are skipped and counted.
 - **`--recover`** reads JSON that was cut short up to its last complete item. Without it such a file is refused.
 
+## Checking data
+
+`semantic check` says what needs attention before data is used, the worst first. Check files that belong together as one folder, so that references between them are found.
+
+| Severity | Code | What it means |
+| --- | --- | --- |
+| error | `secret` | A key, token or password, with the line it is on |
+| warning | `exact-copies` | Records that are there more than once |
+| warning | `repeated-key` | Different records share what looks like their key |
+| warning | `no-match` | Values that are missing from the collection they refer to |
+| warning | `mixed-types` | Words among numbers, and the like |
+| warning | `empty` | A field without any value |
+| warning or info | `date-order` | Whether the day or the month comes first, or that the dates do not say or disagree |
+| info | `incomplete` `leading-zeros` `sensitive` `suspected-copies` | Gaps, digits to keep as text, private data, and records that differ only in spelling |
+
+`--fail-on error|warning|any` exits with 1, for a script or a build. No findings means that none of these checks found anything, not that the data is right.
+
 ## What the numbers mean
 
 - **observations** is how often a field's parent was there: records for a top-level field, array elements for a nested one. present + missing = observations, and present = null + blank + usable for a plain field.
@@ -184,6 +203,37 @@ need text recognition first. Nothing in the file is run. In a folder, PDFs are l
 Other kinds can be added without touching the rest: implement the port `io.joshuasalcedo.semantic.ports.TextExtractor` and name
 the class in `META-INF/services`, as `semantic-pdf` does.
 
+## For AI tools
+
+The skill [semantic](skills/semantic/SKILL.md) tells an AI tool when to use the command, which one to choose and how to read the answer. Four agents use it for a whole task:
+
+| Agent | Task |
+| --- | --- |
+| [data-checker](agents/data-checker.md) | Is this data fit to import, share or build on? |
+| [schema-drafter](agents/schema-drafter.md) | A table, class, schema or diagram from sample data |
+| [change-reviewer](agents/change-reviewer.md) | What changed between two versions, and what in the project it breaks |
+| [privacy-reviewer](agents/privacy-reviewer.md) | Where secrets and private data are, without showing them |
+
+The command itself has to be [on the `PATH`](#add-it-from-github).
+
+**Claude Code.** This repository is a plugin with the skill and the agents:
+
+```text
+/plugin marketplace add joshuasalcedo-dev/semantic-model
+/plugin install semantic@semantic-model
+```
+
+To let it run the command without asking each time, add `Bash(semantic *)` to `permissions.allow` in your settings. That includes `--output`, which writes a file.
+
+**Other tools that read skills.** Copy the folder `skills/semantic` to where the tool keeps its skills. For one that only reads `AGENTS.md`, add this to yours:
+
+```text
+To find out what is in a data file, run `semantic check FILE` and `semantic columns FILE` instead of reading the file or
+writing a script. `semantic --help` lists the other commands. Never pass --show-values unless I ask for it.
+```
+
+**Your own program.** [tools/semantic.json](tools/semantic.json) defines the command as one tool, in the form of the Claude API; other APIs call `input_schema` `parameters`. Start the program directly with the `args` of a call, not through a shell, and return stdout, stderr and the exit code.
+
 ## As a library
 
 | Module | Artifact | Holds |
@@ -192,7 +242,7 @@ the class in `META-INF/services`, as `semantic-pdf` does.
 | `pdf/` | `io.joshuasalcedo:semantic-pdf` | the port for PDF; found by itself on the class path |
 | `cli/` | `io.joshuasalcedo:semantic-cli` | the commands and the shell |
 
-Needs Java 25.
+Needs Java 25. Until the release, run `mvn install` in this repository first.
 
 ```xml
 <dependency>
@@ -227,7 +277,7 @@ python packaging/verify.py compare target/expected.json target/native/semantic.e
 
 The native build needs GraalVM 25 and, on Windows, the MSVC build tools.
 
-To release, raise the version in the four `pom.xml` files and `tool.yaml`, run `mvn -Pcentral clean deploy`, which needs the
+To release, raise the version in the four `pom.xml` files, `tool.yaml` and `.claude-plugin/plugin.json`, run `mvn -Pcentral clean deploy`, which needs the
 signing key and the Maven Central token, and push the tag `v` + version. The [workflow](.github/workflows/release.yml)
 then builds the packages and attaches them to the release.
 

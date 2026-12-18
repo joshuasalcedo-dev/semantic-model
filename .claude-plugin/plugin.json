@@ -1,0 +1,19 @@
+{
+  "name": "semantic",
+  "version": "2.0.0",
+  "description": "Finds out what is in data files with the offline command semantic: structure, quality, private data, schemas and changes.",
+  "author": {
+    "name": "Joshua Salcedo",
+    "url": "https://github.com/joshuasalcedo-dev"
+  },
+  "homepage": "https://github.com/joshuasalcedo-dev/semantic-model",
+  "repository": "https://github.com/joshuasalcedo-dev/semantic-model",
+  "license": "MIT",
+  "keywords": [
+    "data",
+    "csv",
+    "json",
+    "schema",
+    "data-quality"
+  ]
+}

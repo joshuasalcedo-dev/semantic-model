@@ -1,0 +1,20 @@
+{
+  "name": "semantic",
+  "description": "Finds out what is in data, offline and without changing it. Give it the arguments of one command. The result is JSON on stdout: the answer is in result, and diagnostics say what was left out or guessed. Use it instead of reading a large data file. Start with check when the data is new.\n\nCommands: check FILE (what is wrong: secrets, copies, gaps, broken references, unclear dates); columns FILE (fields and types, short); profile FILE (counts, gaps and patterns of each field); discover FILE (structure); collections FILE (lists inside nested JSON); infer FILE (suggested model); infer relationships FOLDER (how files refer to each other); generate sql|java|json-schema|openapi|mermaid|model FILE; validate record FILE --model SCHEMA; diff BEFORE AFTER (what changed and what could break); identify VALUE; scan FILE (values in text); variables FILE (the template behind repeated messages); schemaorg suggest FILE. FILE can be a folder for the commands about records, and - reads stdin. COMMAND --help lists the options.\n\nFormats: csv, tsv, json, jsonl, yaml, xml, sql, pdf and plain text. Exit code 0 is done, 1 is done and the answer is no, 2 is wrong usage, 3 is input that cannot be read. Private values are masked. Inferences are suggestions from the data that was read, not rules.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "args": {
+        "type": "array",
+        "items": { "type": "string" },
+        "minItems": 1,
+        "description": "The arguments, one per item and without quotes for a shell, such as [\"check\", \"exports\", \"--fail-on\", \"warning\"]."
+      },
+      "stdin": {
+        "type": "string",
+        "description": "Text for a command whose FILE is -."
+      }
+    },
+    "required": ["args"]
+  }
+}

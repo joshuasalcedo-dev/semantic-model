@@ -2,7 +2,9 @@
 
 **Status** — 6 of 9 milestones complete (01 to 05 and 07). 06 and 08 each have one unverified check, and 09 waits for them. 140 tests pass on Windows and Linux. The result and model contracts, default redaction and exit codes are verified in 01 to 03.
 
-**2026-12-19** — Version 2.0.0: published as open source. The group is `io.joshuasalcedo` and the packages start with `io.joshuasalcedo.semantic`. Nothing else changed. The reports are from before the rename.
+**2026-12-19** — Version 2.0.0: published as open source. The group is `io.joshuasalcedo` and the packages start with `io.joshuasalcedo.semantic`. The reports are from before the rename.
+
+Also new in 2.0.0: `semantic check`, and a skill, four agents and a tool definition for AI tools. Exact copies of a record no longer hide a key and the references to it, a key that just fails is named, and one clear date settles the order of day and month for its field. Found with a made up shop of 804 customers and 5,000 orders with 15 known answers, of which 1.1.0 gave 12.
 
 **2026-12-17** — Split into the library `core`, the port for PDF `pdf` and the tool `cli`, version 1.1.0, on the owner's request. 145 tests pass; 73 recorded command lines answer as before except for the version; all 232 PDFs in the ignored `temp` folder read the same from the JAR and the native program. Linux has not been rebuilt since. Found while testing on real data, still open: `scan` prints signed URLs in full; a list of states with spelling variants (READY, ready; COMPLETE, COMPLETED) gets no enum.
 

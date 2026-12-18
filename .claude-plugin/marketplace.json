@@ -1,0 +1,17 @@
+{
+  "name": "semantic-model",
+  "owner": {
+    "name": "Joshua Salcedo",
+    "url": "https://github.com/joshuasalcedo-dev"
+  },
+  "metadata": {
+    "description": "Finds out what is in data files with the offline command semantic: structure, quality, private data, schemas and changes."
+  },
+  "plugins": [
+    {
+      "name": "semantic",
+      "source": "./",
+      "description": "Finds out what is in data files with the offline command semantic: structure, quality, private data, schemas and changes."
+    }
+  ]
+}
