@@ -4,9 +4,47 @@
 
 One command that finds the structure in existing information: what a value is, what a file holds, what model would describe it, and what changed between two versions. It reads input, writes one result and exits. It works offline, and never runs SQL, scripts or generated code.
 
-## Run it
+## Add it from GitHub
 
-Download it from the [releases](https://github.com/joshuasalcedo-dev/semantic-model/releases), or [build it](#build).
+**The command.** Download a file from the [latest release](https://github.com/joshuasalcedo-dev/semantic-model/releases/latest), unpack it and put the folder on your `PATH`.
+
+| File | For |
+| --- | --- |
+| `semantic-windows-x64.zip` | Windows, one program |
+| `semantic-linux-x64.tar.gz` | Linux, one program |
+| `semantic-windows-x64-with-java.zip`, `semantic-linux-x64-with-java.tar.gz` | The same with its own Java runtime; keep the folder together |
+| `semantic.jar` | Any system with Java 25 |
+
+On Linux:
+
+```bash
+curl -L https://github.com/joshuasalcedo-dev/semantic-model/releases/latest/download/semantic-linux-x64.tar.gz | tar xz
+./semantic --version
+```
+
+**The source, inside your own repository.** As a submodule, your repository remembers the exact commit:
+
+```bash
+git submodule add https://github.com/joshuasalcedo-dev/semantic-model.git tools/semantic-model
+git commit -m "Add semantic-model"
+```
+
+Others then clone yours with `git clone --recurse-submodules`, or run `git submodule update --init` in a clone they have. To move to the newest version:
+
+```bash
+git submodule update --remote tools/semantic-model
+git commit -m "Update semantic-model" tools/semantic-model
+```
+
+**The library, from source.** Needs Java 25 and Maven. This puts the modules in your local Maven repository, where the [dependency](#as-a-library) finds them:
+
+```bash
+git clone https://github.com/joshuasalcedo-dev/semantic-model.git
+cd semantic-model
+mvn install
+```
+
+## Run it
 
 | Distribution | Where it is after building | Needs |
 | --- | --- | --- |
