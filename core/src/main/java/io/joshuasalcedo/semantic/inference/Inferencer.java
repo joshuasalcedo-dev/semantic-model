@@ -21,11 +21,17 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 
 /** Proposes a model from profiled records. Structure is what was seen; rules are only ever suggested. */
 public final class Inferencer {
 
     private static final int MAX_ENUM = 25;
+    /** Share of different records with a value of their own from which the others look like mistakes. */
+    private static final double NEARLY = 0.95;
+    private static final Set<String> KEY_NAMES = Set.of("id", "uuid", "guid", "key", "code", "number", "no", "sku",
+            "ref", "reference");
 
     private final Diagnostics diagnostics;
     private final boolean complete;
@@ -34,6 +40,11 @@ public final class Inferencer {
     private final List<Inference> inferences = new ArrayList<>();
     /** Scalar properties of every entity, for finding references between them. */
     private final List<References.Field> fields = new ArrayList<>();
+    private final List<Links.NearKey> nearKeys = new ArrayList<>();
+    /** The collection being read, and how many of its records are exact copies of another. */
+    private String collection;
+    private long copies;
+    private boolean allCompared;
 
     private Inferencer(Diagnostics diagnostics, boolean complete) {
         this.diagnostics = diagnostics;
@@ -44,18 +55,44 @@ public final class Inferencer {
     public static SemanticModel infer(Discovery.Result discovery, String name, Diagnostics diagnostics) {
         Inferencer run = new Inferencer(diagnostics, discovery.sampling().complete());
         Map<String, List<FieldProfile>> observations = new LinkedHashMap<>();
-        discovery.collections().forEach((collection, profile) -> {
-            String entity = run.unused(Names.entity(collection.isEmpty() ? name : collection), "");
-            run.entity(entity, collection.isEmpty() ? null : collection, profile.root(), true);
-            observations.put(entity, profile.fields(false));
-        });
-        List<RelationshipDefinition> references = References.find(run.fields, diagnostics);
+        run.read(discovery, name).forEach((entity, profile) -> observations.put(entity, profile.fields(false)));
+        List<RelationshipDefinition> references = References.find(run.fields, diagnostics).stream()
+                .map(References.Found::definition).filter(Objects::nonNull).toList();
         run.relationships.addAll(references);
         // the few keys a sample refers to are not a closed list of values
         run.inferences.removeIf(i -> i.kind().equals("enum") && references.stream()
                 .anyMatch(r -> r.from().equals(i.entity()) && r.fromProperties().equals(i.properties())));
         return new SemanticModel(Names.entity(name), run.entities, run.relationships, List.of(), run.inferences,
                 List.of(), observations, discovery.sampling());
+    }
+
+    /** Only how the collections refer to each other, and which fields just fail to be a key. */
+    public static Links links(Discovery.Result discovery, String name) {
+        Diagnostics ignored = new Diagnostics();
+        Inferencer run = new Inferencer(ignored, discovery.sampling().complete());
+        run.read(discovery, name);
+        return new Links(References.find(run.fields, ignored).stream().map(Inferencer::reference).toList(), run.nearKeys);
+    }
+
+    private static Links.Reference reference(References.Found f) {
+        PathNode from = f.source().node();
+        PathNode to = f.target().node();
+        long values = f.source().profile().distinct();
+        return new Links.Reference(f.source().collection(), from.path(), f.target().collection(), to.path(),
+                f.definition() != null, values, values - from.overlap(to), from.unmatched(to));
+    }
+
+    private Map<String, CollectionProfile> read(Discovery.Result discovery, String name) {
+        Map<String, CollectionProfile> byEntity = new LinkedHashMap<>();
+        discovery.collections().forEach((key, profile) -> {
+            collection = key;
+            copies = profile.duplicates().exactCopies();
+            allCompared = profile.duplicates().complete();
+            String entity = unused(Names.entity(key.isEmpty() ? name : key), "");
+            entity(entity, key.isEmpty() ? null : key, profile.root(), true);
+            byEntity.put(entity, profile);
+        });
+        return byEntity;
     }
 
     private String unused(String wanted, String parent) {
@@ -134,8 +171,14 @@ public final class Inferencer {
         presence(entity, name, own, array ? value.arrays() : own.observation().usable());
         if (!array && own.observation().usable() > 0 && type != PhysicalType.JSON) {
             enumeration(entity, name, own, value);
-            uniqueness(entity, name, own, top);
-            fields.add(new References.Field(entity, name, value, own, top));
+            // the copies are of whole records, so they say nothing about a list inside one
+            boolean direct = value.path().equals(field);
+            long same = direct ? copies : 0;
+            uniqueness(entity, name, own, top, same);
+            if (direct) {
+                nearKey(entity, name, own);
+            }
+            fields.add(new References.Field(collection, entity, name, value, own, top, same));
         }
     }
 
@@ -181,9 +224,28 @@ public final class Inferencer {
                 List.of(sampled("other values may exist outside this sample"))));
     }
 
-    private void uniqueness(String entity, String name, FieldProfile p, boolean top) {
+    /** Says when a field is named like its own collection's key and a few different records share a value. */
+    private void nearKey(String entity, String name, FieldProfile p) {
         Observation o = p.observation();
-        if (!top || o.usable() < 2 || p.distinct() != o.usable() || !p.distinctExact()
+        long records = o.observations() - copies;
+        String property = Names.snake(name);
+        String prefix = Names.snake(entity) + "_";
+        boolean own = KEY_NAMES.contains(property)
+                || property.startsWith(prefix) && KEY_NAMES.contains(property.substring(prefix.length()));
+        if (own && allCompared && p.distinctExact() && o.usable() == o.observations() && p.distinct() < records
+                && p.distinct() >= NEARLY * records) {
+            long repeats = records - p.distinct();
+            nearKeys.add(new Links.NearKey(collection, p.path(), repeats));
+            diagnostics.add(io.joshuasalcedo.semantic.model.Diagnostic.info("nearly-key", entity + "." + name
+                    + " would identify a record, but " + repeats + " repeat the value of a different one"));
+        }
+    }
+
+    /** @param same records that are exact copies of another: the same thing twice is no reason against a key */
+    private void uniqueness(String entity, String name, FieldProfile p, boolean top, long same) {
+        Observation o = p.observation();
+        boolean copied = same > 0 && p.distinct() == o.observations() - same;
+        if (!top || o.usable() < 2 || p.distinct() != o.usable() && !copied || !p.distinctExact()
                 || p.type() == PhysicalType.DECIMAL || p.type() == PhysicalType.BOOLEAN
                 || p.type() == PhysicalType.DATE || p.type() == PhysicalType.TIME || p.type() == PhysicalType.TIMESTAMP) {
             return;
@@ -192,17 +254,24 @@ public final class Inferencer {
         boolean named = Names.snake(name).matches("(?:.*_)?(?:id|uuid|guid|key|code|number|no|sku|ref|reference)");
         boolean shaped = p.type() == PhysicalType.UUID || p.semanticType() == SemanticType.BUSINESS_ID
                 || p.leadingZeros() == o.usable();
-        List<Evidence> evidence = List.of(Evidence.of("distinct", p.distinct() + " in " + o.usable()),
+        List<Evidence> evidence = new ArrayList<>(List.of(Evidence.of("distinct", p.distinct() + " in " + o.usable()),
                 Evidence.of("usable", o.usable() + " of " + o.observations()),
-                Evidence.of("named like a key", named), Evidence.of("shaped like a key", shaped));
+                Evidence.of("named like a key", named), Evidence.of("shaped like a key", shaped)));
+        List<String> limits = new ArrayList<>();
+        if (copied) {
+            evidence.add(Evidence.of("exact copies", same));
+            limits.add("the records that are exact copies have to be removed first");
+        }
         if (all && (named || shaped)) {
+            limits.addFirst(sampled("unique in this sample; only its owner can say it is a key"));
             inferences.add(new Inference("candidateKey", entity, List.of(name), List.of(), "could identify a record",
                     Confidence.of(named && shaped ? 1 : 0.85, o.usable()), evidence,
-                    List.of(sampled("unique in this sample; only its owner can say it is a key"))));
+                    limits));
         } else {
+            limits.addFirst(sampled("uniqueness here may be chance and does not make it a business key"));
             inferences.add(new Inference("unique", entity, List.of(name), List.of(), "unique in this sample",
                     Confidence.of(0.4, o.usable()), evidence,
-                    List.of(sampled("uniqueness here may be chance and does not make it a business key"))));
+                    limits));
         }
     }
 }

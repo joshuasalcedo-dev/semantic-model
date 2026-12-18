@@ -376,6 +376,14 @@
           "items": {
             "type": "string"
           }
+        },
+        "dateOrder": {
+          "enum": [
+            "day-first",
+            "month-first",
+            "mixed",
+            "unclear"
+          ]
         }
       },
       "additionalProperties": false

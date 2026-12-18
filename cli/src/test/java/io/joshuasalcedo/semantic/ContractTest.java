@@ -39,7 +39,7 @@ class ContractTest {
         String data = Cli.fixture("dataset.json");
         List<String[]> lines = new ArrayList<>();
         for (String line : List.of("identify|149.99 USD", "identify|jane@example.com", "identify|PH", "detect|jane@example.com INV-12 01/02/2026", "scan|" + Cli.fixture("support.txt"),
-                "parse|2.5 kg", "parse|nothing here", "parse|01/02/2026", "collections|" + data, "collections|examples", "discover|" + data, "discover|" + csv, "profile|" + data, "profile|" + Cli.fixture("maintenance.yaml") + "|--sample|1", "columns|" + csv,
+                "parse|2.5 kg", "parse|nothing here", "parse|01/02/2026", "collections|" + data, "collections|examples", "discover|" + data, "discover|" + csv, "profile|" + data, "profile|" + Cli.fixture("maintenance.yaml") + "|--sample|1", "columns|" + csv, "check|" + csv, "check|examples", "check|" + data + "|--fail-on|warning",
                 "patterns|" + csv, "patterns|" + Cli.fixture("support.txt"), "variables|" + Cli.fixture("replies.txt") + "|--show-values", "infer|" + csv, "infer|" + data, "infer|some free text",
                 "infer|" + Cli.fixture("v1.sql"), "infer|entity|" + csv, "infer|relationships|" + data, "infer|constraints|" + csv, "schemaorg|search|invoice", "schemaorg|describe|Invoice",
                 "schemaorg|describe|Nope", "schemaorg|property|paymentDueDate", "schemaorg|property|nope", "schemaorg|properties|Person", "schemaorg|properties|Nope", "schemaorg|suggest|" + csv,

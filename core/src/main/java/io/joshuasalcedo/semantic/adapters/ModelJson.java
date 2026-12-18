@@ -182,6 +182,7 @@ public final class ModelJson {
         if (!f.frequent().isEmpty()) {
             node.set("frequent", counts(f.frequent()));
         }
+        text(node, "dateOrder", f.dateOrder());
         text(node, "sensitivity", f.sensitivity());
         text(node, "withheld", f.withheld());
         if (!f.notes().isEmpty()) {

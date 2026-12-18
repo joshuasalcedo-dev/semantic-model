@@ -12,7 +12,7 @@ import picocli.CommandLine.ParameterException;
         + " Offline: it reads input, writes one result and exits.",
         versionProvider = SemanticCommand.Version.class,
         subcommands = {ValueCommands.Identify.class, ValueCommands.Detect.class, ValueCommands.Scan.class, ValueCommands.Parse.class,
-                DiscoveryCommands.Discover.class, DiscoveryCommands.ListCollections.class, DiscoveryCommands.Profile.class, DiscoveryCommands.Columns.class,
+                DiscoveryCommands.Discover.class, DiscoveryCommands.ListCollections.class, DiscoveryCommands.Profile.class, CheckCommand.class, DiscoveryCommands.Columns.class,
                 DiscoveryCommands.Patterns.class, DiscoveryCommands.Variables.class, InferCommands.Infer.class,
                 SchemaOrgCommands.class, GenerateCommands.class, ValidateCommands.class, CompareCommand.class, ShellCommand.class},
         footer = {"", "Exit codes: 0 done, 1 done and the answer is no, 2 wrong usage, 3 unusable input, 4 output not written, 70 defect.",

@@ -8,6 +8,7 @@ import io.joshuasalcedo.semantic.adapters.InputFormat;
 import io.joshuasalcedo.semantic.adapters.ModelJson;
 import io.joshuasalcedo.semantic.adapters.Readers;
 import io.joshuasalcedo.semantic.discovery.Discovery;
+import io.joshuasalcedo.semantic.discovery.Observer;
 import io.joshuasalcedo.semantic.discovery.VariableFinder;
 import io.joshuasalcedo.semantic.discovery.VariableFinder.Part;
 import io.joshuasalcedo.semantic.model.Datum;
@@ -57,9 +58,13 @@ final class DiscoveryCommands {
 
         /** The records of INPUT, which may be a folder. */
         Discovery.Result discover() {
+            return discover(Observer.NONE);
+        }
+
+        Discovery.Result discover(Observer observer) {
             java.nio.file.Path folder = opened == null ? in.folder(input) : null;
             if (folder != null) {
-                var read = in.read(folder, true, spec.commandLine(), diagnostics);
+                var read = in.read(folder, true, spec.commandLine(), diagnostics, observer);
                 described = describe(folder, read);
                 return read.discovery();
             }
@@ -67,7 +72,8 @@ final class DiscoveryCommands {
                 open();
             }
             try (Input source = opened.input()) {
-                return Discovery.run(source, opened.format(), in.collections(spec.commandLine(), true), in.sample(), diagnostics);
+                return Discovery.run(source, opened.format(), in.collections(spec.commandLine(), true), in.sample(), diagnostics,
+                        observer);
             }
         }
 

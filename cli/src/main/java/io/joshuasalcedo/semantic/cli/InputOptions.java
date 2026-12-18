@@ -8,6 +8,7 @@ import io.joshuasalcedo.semantic.adapters.Limits;
 import io.joshuasalcedo.semantic.adapters.Readers;
 import io.joshuasalcedo.semantic.discovery.Discovery;
 import io.joshuasalcedo.semantic.discovery.Folder;
+import io.joshuasalcedo.semantic.discovery.Observer;
 import io.joshuasalcedo.semantic.ports.Extractors;
 import java.nio.charset.Charset;
 import java.nio.charset.IllegalCharsetNameException;
@@ -117,8 +118,9 @@ final class InputOptions {
         }
     }
 
-    Folder.Result read(Path folder, boolean explode, CommandLine command, Diagnostics diagnostics) {
-        return Folder.run(folder, charset(command), requested(command), delimiter(command), collections(command, explode), sample(), diagnostics, EXTRACTORS);
+    Folder.Result read(Path folder, boolean explode, CommandLine command, Diagnostics diagnostics, Observer observer) {
+        return Folder.run(folder, charset(command), requested(command), delimiter(command), collections(command, explode), sample(), diagnostics,
+                EXTRACTORS, observer);
     }
 
     private InputFormat requested(CommandLine command) {

@@ -137,6 +137,11 @@ public final class PathNode {
         return stats.overlap(other.stats);
     }
 
+    /** Values of this field, repeats included, that the other one does not have; null when there are too many to say. */
+    public Long unmatched(PathNode other) {
+        return stats.unmatched(other.stats);
+    }
+
     public Map<String, Long> frequent(int limit) {
         return stats.frequent(limit);
     }

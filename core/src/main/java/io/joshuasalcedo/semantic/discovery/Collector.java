@@ -39,17 +39,25 @@ final class Collector implements RecordSink {
     private final boolean reservoir;
     /** Whether records after a full head sample may belong to another collection, so reading has to go on. */
     private final boolean several;
+    private final Observer observer;
     private final Map<String, CollectionProfile> collections = new LinkedHashMap<>();
     private final Map<String, Reservoir> reservoirs = new LinkedHashMap<>();
+    /** The file being read, when the input is a folder. */
+    private String file;
     private long read;
     private boolean full;
     private boolean enough;
 
-    Collector(Limits limits, Discovery.Sample sample, boolean several) {
+    Collector(Limits limits, Discovery.Sample sample, boolean several, Observer observer) {
         this.limits = limits;
         this.sample = sample;
         this.several = several;
+        this.observer = observer;
         this.reservoir = sample.size() != null && sample.method().equals("reservoir");
+    }
+
+    void file(String path) {
+        file = path;
     }
 
     @Override
@@ -66,6 +74,9 @@ final class Collector implements RecordSink {
             return false;
         }
         read++;
+        if (!sampled) {
+            observer.record(key, record, file, line);
+        }
         if (reservoir) {
             reservoirs.computeIfAbsent(key, k -> new Reservoir()).offer(record, sample.size());
         } else if (!sampled) {

@@ -34,6 +34,7 @@ CASES = [
     f"scan {FIX}support.txt --format table", f"scan {FIX}application.properties",
     f"variables {FIX}replies.txt --show-values", f"patterns {FIX}transactions.jsonl --format table",
     f"collections {FIX}dataset.json --format table", "collections examples", "profile examples --sample 3",
+    "check fixtures --format table", f"check {FIX}dataset.json --fail-on warning",
     (["collections", "--recover"], b'{"a":[{"b":1},{"b":2},{"b":'),
     f"compare {FIX}v1.sql {FIX}v2.sql", f"compare {FIX}customers.csv {FIX}customers.json --format text",
     f"validate schema {FIX}v1.sql", f"validate record {FIX}customers.csv --model {FIX}v1.sql --entity Customer",

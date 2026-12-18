@@ -61,10 +61,11 @@ public final class Folder {
     private boolean cut;
     private boolean more = true;
 
-    private Folder(Path folder, Readers.Options options, Discovery.Sample sample, Diagnostics diagnostics) {
+    private Folder(Path folder, Readers.Options options, Discovery.Sample sample, Diagnostics diagnostics,
+                   Observer observer) {
         this.folder = folder;
         this.diagnostics = diagnostics;
-        this.collector = new Collector(options.limits(), sample, true);
+        this.collector = new Collector(options.limits(), sample, true, observer);
     }
 
     public static Result run(Path folder, Charset charset, InputFormat format, Character delimiter, Readers.Options options,
@@ -75,8 +76,14 @@ public final class Folder {
     /** @param extractors used only when {@code format} is given: a folder is read for its records, and plain text has none */
     public static Result run(Path folder, Charset charset, InputFormat format, Character delimiter, Readers.Options options,
                              Discovery.Sample sample, Diagnostics diagnostics, Extractors extractors) {
+        return run(folder, charset, format, delimiter, options, sample, diagnostics, extractors, Observer.NONE);
+    }
+
+    /** @param observer sees every record that is profiled, with the file it is from */
+    public static Result run(Path folder, Charset charset, InputFormat format, Character delimiter, Readers.Options options,
+                             Discovery.Sample sample, Diagnostics diagnostics, Extractors extractors, Observer observer) {
         Extractors used = format == null ? Extractors.NONE : extractors;
-        Folder run = new Folder(folder, options, sample, diagnostics);
+        Folder run = new Folder(folder, options, sample, diagnostics, observer);
         List<Path> files = files(folder);
         try (Ordered<Path, Read> readers = new Ordered<>(f -> read(f, charset, format, delimiter, options, used), run::take)) {
             for (Path file : files) {
@@ -145,10 +152,11 @@ public final class Folder {
         formats.merge(file.format(), 1, Integer::sum);
         bytes += file.bytes();
         cut |= file.cut();
+        String path = folder.relativize(file.file()).toString().replace('\\', '/');
+        collector.file(path);
         for (Diagnostic d : file.diagnostics()) {
             if (d.severity() != Diagnostic.Severity.INFO) {
-                String name = folder.relativize(file.file()).toString().replace('\\', '/');
-                diagnostics.add(new Diagnostic(d.severity(), d.code(), d.message(), d.location() == null ? name : name + ", " + d.location()));
+                diagnostics.add(new Diagnostic(d.severity(), d.code(), d.message(), d.location() == null ? path : path + ", " + d.location()));
             }
         }
         Map<String, Set<String>> fields = new LinkedHashMap<>();

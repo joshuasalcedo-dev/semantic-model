@@ -27,7 +27,12 @@ public final class Discovery {
 
     public static Result run(Input input, FormatDetector.Detected detected, Readers.Options options, Sample sample,
                              Diagnostics diagnostics) {
-        Collector collector = new Collector(options.limits(), sample, false);
+        return run(input, detected, options, sample, diagnostics, Observer.NONE);
+    }
+
+    public static Result run(Input input, FormatDetector.Detected detected, Readers.Options options, Sample sample,
+                             Diagnostics diagnostics, Observer observer) {
+        Collector collector = new Collector(options.limits(), sample, false, observer);
         Readers.read(input, detected, options, diagnostics, collector);
         return collector.finish(input.truncated() || diagnostics.count("recovered") > 0, diagnostics);
     }

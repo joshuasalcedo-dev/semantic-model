@@ -15,12 +15,20 @@ import java.util.Set;
 
 /**
  * Finds properties that hold another entity's key. The values must be there: at least 80% of the distinct ones have to
- * occur in a field that is unique in its collection. A name that matches is support, and never enough alone.
+ * occur in a field that is unique in its collection, exact copies of records aside. A name that matches is support, and
+ * never enough alone.
  */
 final class References {
 
-    /** @param top whether its entity is a collection of its own rather than nested in one */
-    record Field(String entity, String property, PathNode node, FieldProfile profile, boolean top) {}
+    /**
+     * @param top    whether its entity is a collection of its own rather than nested in one
+     * @param copies how many of the collection's records are exact copies of another
+     */
+    record Field(String collection, String entity, String property, PathNode node, FieldProfile profile, boolean top,
+                 long copies) {}
+
+    /** @param definition null when only the name suggests a reference and the values are not there */
+    record Found(RelationshipDefinition definition, Field source, Field target) {}
 
     private static final double MIN_OVERLAP = 0.8;
     private static final Set<String> GENERIC = Set.of("id", "name", "code", "number", "key", "type", "status", "value",
@@ -28,20 +36,20 @@ final class References {
 
     private References() {}
 
-    static List<RelationshipDefinition> find(List<Field> fields, Diagnostics diagnostics) {
-        List<RelationshipDefinition> found = new ArrayList<>();
+    static List<Found> find(List<Field> fields, Diagnostics diagnostics) {
+        List<Found> found = new ArrayList<>();
         List<Field> keys = fields.stream().filter(References::isKey).toList();
         for (Field source : fields) {
             if (source.profile().distinct() < 2 || source.profile().distinct() > 1_000_000 || !comparable(source)) {
                 continue;
             }
-            RelationshipDefinition best = null;
+            Found best = null;
             for (Field target : keys) {
                 if (target == source || target.profile().type() != source.profile().type()) {
                     continue;
                 }
-                RelationshipDefinition candidate = match(source, target, diagnostics);
-                if (candidate != null && (best == null || candidate.confidence().score() > best.confidence().score())) {
+                Found candidate = match(source, target, diagnostics);
+                if (candidate != null && (best == null || score(candidate) > score(best))) {
                     best = candidate;
                 }
             }
@@ -52,10 +60,15 @@ final class References {
         return found;
     }
 
+    private static double score(Found f) {
+        return f.definition() == null ? -1 : f.definition().confidence().score();
+    }
+
+    /** With as many values as there are different records, every record has one of its own. */
     private static boolean isKey(Field f) {
         FieldProfile p = f.profile();
         return f.top() && comparable(f) && p.distinct() <= 1_000_000 && p.distinctExact() && p.distinct() >= 2
-                && p.distinct() == p.observation().observations();
+                && p.distinct() == p.observation().observations() - f.copies();
     }
 
     private static boolean comparable(Field f) {
@@ -65,7 +78,7 @@ final class References {
         };
     }
 
-    private static RelationshipDefinition match(Field source, Field target, Diagnostics diagnostics) {
+    private static Found match(Field source, Field target, Diagnostics diagnostics) {
         boolean named = named(source, target);
         long distinct = source.profile().distinct();
         long shared = source.node().overlap(target.node());
@@ -75,6 +88,7 @@ final class References {
                 diagnostics.add(io.joshuasalcedo.semantic.model.Diagnostic.info("no-relationship", source.entity() + "."
                         + source.property() + " is named like " + target.entity() + "." + target.property() + ", but only "
                         + shared + " of its " + distinct + " distinct values occur there"));
+                return new Found(null, source, target);
             }
             return null;
         }
@@ -88,8 +102,11 @@ final class References {
         if (!named && !telling && !pointsToId || self && !pointsToId) {
             return null;
         }
-        List<Evidence> evidence = List.of(Evidence.of("values found in target", shared + " of " + distinct),
-                Evidence.of("name points to target", named), Evidence.of("target unique in sample", true));
+        List<Evidence> evidence = new ArrayList<>(List.of(Evidence.of("values found in target", shared + " of " + distinct),
+                Evidence.of("name points to target", named), Evidence.of("target unique in sample", true)));
+        if (target.copies() > 0) {
+            evidence.add(Evidence.of("exact copies left out of the target", target.copies()));
+        }
         List<String> limits = new ArrayList<>();
         if (shared < distinct) {
             limits.add((distinct - shared) + " distinct values have no match in the target");
@@ -101,9 +118,9 @@ final class References {
         String name = property.matches(".+_(?:id|code|key|ref|no|number)")
                 ? Names.camel(property.substring(0, property.lastIndexOf('_'))) : Names.camel(target.entity());
         boolean always = source.profile().observation().usable() == source.profile().observation().observations();
-        return new RelationshipDefinition(name, RelationshipDefinition.Kind.REFERENCE, source.entity(),
+        return new Found(new RelationshipDefinition(name, RelationshipDefinition.Kind.REFERENCE, source.entity(),
                 List.of(source.property()), target.entity(), List.of(target.property()), always ? "one" : "zero-or-one",
-                Basis.INFERRED, Confidence.of(share * (named ? 1 : 0.6), distinct), evidence, limits);
+                Basis.INFERRED, Confidence.of(share * (named ? 1 : 0.6), distinct), evidence, limits), source, target);
     }
 
     /**

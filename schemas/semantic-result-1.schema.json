@@ -46,7 +46,8 @@
         "validate schema",
         "validate record",
         "compare",
-        "collections"
+        "collections",
+        "check"
       ]
     },
     "result": {
@@ -2050,6 +2051,145 @@
               },
               "note": {
                 "type": "string"
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returned": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "check"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": [
+              "sampling",
+              "rejected",
+              "collections",
+              "errors",
+              "warnings",
+              "infos",
+              "findings",
+              "total",
+              "returned"
+            ],
+            "properties": {
+              "sampling": {
+                "$ref": "semantic-model-1.schema.json#/$defs/sampling"
+              },
+              "rejected": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "collections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "records",
+                    "paths",
+                    "exactCopies"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "records": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "paths": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "exactCopies": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "errors": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "warnings": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "infos": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "findings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "severity": {
+                      "enum": [
+                        "error",
+                        "warning",
+                        "info"
+                      ]
+                    },
+                    "code": {
+                      "enum": [
+                        "secret",
+                        "exact-copies",
+                        "suspected-copies",
+                        "repeated-key",
+                        "no-match",
+                        "mixed-types",
+                        "empty",
+                        "incomplete",
+                        "date-order",
+                        "leading-zeros",
+                        "sensitive"
+                      ]
+                    },
+                    "collection": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "description": "Absent when the finding is about whole records.",
+                      "type": "string"
+                    },
+                    "finding": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "places": {
+                      "description": "The first ten, when they are known.",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
               },
               "total": {
                 "type": "integer",

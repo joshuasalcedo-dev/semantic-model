@@ -10,6 +10,7 @@ import io.joshuasalcedo.semantic.adapters.Readers;
 import io.joshuasalcedo.semantic.adapters.Schemas;
 import io.joshuasalcedo.semantic.discovery.Discovery;
 import io.joshuasalcedo.semantic.discovery.Folder;
+import io.joshuasalcedo.semantic.discovery.Observer;
 import io.joshuasalcedo.semantic.inference.Inferencer;
 import io.joshuasalcedo.semantic.inference.Rules;
 import io.joshuasalcedo.semantic.model.Confidence;
@@ -39,7 +40,7 @@ final class ModelSource {
     static Loaded load(String positional, InputOptions in, String name, Io io, CommandSpec spec, Diagnostics diagnostics) {
         Path folder = in.folder(positional);
         if (folder != null) {
-            Folder.Result read = in.read(folder, false, spec.commandLine(), diagnostics);
+            Folder.Result read = in.read(folder, false, spec.commandLine(), diagnostics, Observer.NONE);
             return new Loaded(Operation.describe(folder, read), false, infer(read.discovery(), name != null ? name : "record", diagnostics), null);
         }
         var opened = in.open(positional, false, io, spec, diagnostics);

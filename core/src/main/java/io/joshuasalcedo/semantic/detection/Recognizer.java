@@ -156,6 +156,11 @@ public final class Recognizer {
         return List.copyOf(out);
     }
 
+    /** Whether there is a secret in the text. Much cheaper than {@link #scan} when nothing else matters. */
+    public static boolean holdsSecret(String text) {
+        return RULES.stream().filter(r -> r.type() == SemanticType.SECRET).anyMatch(r -> r.scan().matcher(text).find());
+    }
+
     private static List<Match> window(String text) {
         if (text.isBlank()) {
             return List.of();

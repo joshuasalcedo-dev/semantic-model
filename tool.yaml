@@ -9,7 +9,7 @@ distributions:
   linux-bundled-runtime: target/linux/semantic-jvm/bin/semantic
   jar: java -jar target/semantic.jar
 prerequisites: none, except Java 25 for the JAR
-operations: [identify, detect, scan, parse, discover, collections, profile, columns, patterns, variables, infer, infer entity,
+operations: [identify, detect, scan, parse, discover, collections, check, profile, columns, patterns, variables, infer, infer entity,
   infer relationships, infer constraints, schemaorg search, schemaorg describe, schemaorg properties, schemaorg property,
   schemaorg suggest, schemaorg match, generate sql, generate java, generate json-schema, generate openapi,
   generate mermaid, generate model, validate value, validate model, validate record, validate schema, compare]
