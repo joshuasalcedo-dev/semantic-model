@@ -1,7 +1,8 @@
 {
   "resources": [
     {"glob": "io/joshuasalcedo/semantic/*"},
-    {"glob": "META-INF/jline/providers/*"}
+    {"glob": "META-INF/jline/providers/*"},
+    {"module": "java.xml", "bundle": "com.sun.org.apache.xerces.internal.impl.msg.XMLMessages"}
   ],
   "foreign": {
     "downcalls": [

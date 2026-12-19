@@ -21,6 +21,8 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = "fixtures/"
 CUSTOMERS = (ROOT / FIX / "customers.csv").read_bytes()
+LARGE_XML = b"<list>" + b"".join(b"<p><id>%d</id><name>O&#039;Neil %s</name></p>\n" % (i, b"x" * 200) for i in range(70_000)) + b"</list>"
+FIXED_WIDTH = b"id        name          year\n" + b"".join(b"%-9d %-12s %5d\n" % (i, b"Ana Reyes", 1990 + i) for i in range(9))
 HIDDEN = {"PATH", "JAVA_HOME", "GRAALVM_HOME", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "CLASSPATH"}
 ENV = {k: v for k, v in os.environ.items() if k.upper() not in HIDDEN}
 
@@ -35,6 +37,10 @@ CASES = [
     f"variables {FIX}replies.txt --show-values", f"patterns {FIX}transactions.jsonl --format table",
     f"collections {FIX}dataset.json --format table", "collections examples", "profile examples --sample 3",
     "check fixtures --format table", f"check {FIX}dataset.json --fail-on warning",
+    # Java's own XML messages have to be in the package, and a large document always meets one
+    (["columns", "--input-format", "xml"], b"<a><b>1</b><c></a>"), (["columns"], b"<a><b>1</b><c>2</c></b>"),
+    (["check", "--format", "table"], LARGE_XML), (["profile", "--max-bytes", "900"], LARGE_XML),
+    (["columns", "--format", "table"], FIXED_WIDTH), (["columns", "--columns", "id=1-4,name=5-"], b"1001Ana\n1002Ben\n"),
     (["collections", "--recover"], b'{"a":[{"b":1},{"b":2},{"b":'),
     f"compare {FIX}v1.sql {FIX}v2.sql", f"compare {FIX}customers.csv {FIX}customers.json --format text",
     f"validate schema {FIX}v1.sql", f"validate record {FIX}customers.csv --model {FIX}v1.sql --entity Customer",
