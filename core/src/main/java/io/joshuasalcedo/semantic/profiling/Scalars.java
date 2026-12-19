@@ -50,6 +50,9 @@ public final class Scalars {
         if (s.isEmpty() || s.charAt(0) > '9') {
             return null;
         }
+        if (s.length() < 19 && (s.length() == 1 || s.charAt(0) != '0') && digits(s)) {
+            return PhysicalType.INTEGER; // what most numbers are, without a pattern
+        }
         var m = NUMBER.matcher(s);
         return !m.matches() ? null : m.group("fraction") == null && m.group("exponent") == null
                 ? PhysicalType.INTEGER : PhysicalType.DECIMAL;
@@ -78,7 +81,16 @@ public final class Scalars {
     }
 
     public static boolean hasLeadingZero(String s) {
-        return s.length() > 1 && s.charAt(0) == '0' && s.chars().allMatch(c -> c >= '0' && c <= '9');
+        return s.length() > 1 && s.charAt(0) == '0' && digits(s);
+    }
+
+    private static boolean digits(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            if (s.charAt(i) < '0' || s.charAt(i) > '9') {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** The value's shape: {@code INV-123} is {@code AAA-999}. A run of lower case letters is one {@code a+}. */

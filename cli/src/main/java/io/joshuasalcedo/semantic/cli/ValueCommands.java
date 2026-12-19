@@ -114,7 +114,7 @@ final class ValueCommands {
 
         private record Line(String text, List<Match> matches) {}
 
-        private int codePoints;
+        private long codePoints;
         private int line = 1;
         private int column = 1;
         private long total;

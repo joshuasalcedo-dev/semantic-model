@@ -16,6 +16,8 @@ public final class PathNode {
     private final String path;
     private final PathNode parent;
     private final int[] paths;
+    /** Hash of the field's own name. */
+    private final long name;
     private final Map<String, PathNode> children = new LinkedHashMap<>();
     private final FieldStats stats = new FieldStats();
     private PathNode items;
@@ -29,11 +31,12 @@ public final class PathNode {
     private boolean overflow;
 
     PathNode() {
-        this("", null, new int[1]);
+        this("", "", null, new int[1]);
     }
 
-    private PathNode(String path, PathNode parent, int[] paths) {
+    private PathNode(String path, String name, PathNode parent, int[] paths) {
         this.path = path;
+        this.name = Hashes.hash(name);
         this.parent = parent;
         this.paths = paths;
         paths[0]++;
@@ -46,8 +49,9 @@ public final class PathNode {
             case Datum.Obj o -> {
                 objects++;
                 long shape = 0;
-                for (String name : o.fields().keySet()) {
-                    shape += Hashes.hash(name); // the order of fields means nothing
+                for (String name : o.fields().keySet()) { // the order of fields means nothing
+                    PathNode known = children.get(name);
+                    shape += known == null ? Hashes.hash(name) : known.name;
                 }
                 if (shapes.size() < MAX_PATHS || shapes.containsKey(shape)) {
                     shapes.computeIfAbsent(shape, k -> new long[1])[0]++;
@@ -59,7 +63,7 @@ public final class PathNode {
                             overflow = true;
                             return;
                         }
-                        child = new PathNode(path.isEmpty() ? name : path + "." + name, this, paths);
+                        child = new PathNode(path.isEmpty() ? name : path + "." + name, name, this, paths);
                         children.put(name, child);
                     }
                     child.add(v);
@@ -71,7 +75,7 @@ public final class PathNode {
                 maxItems = Math.max(maxItems, a.items().size());
                 for (Datum item : a.items()) {
                     if (items == null) {
-                        items = new PathNode(path + "[]", this, paths);
+                        items = new PathNode(path + "[]", "[]", this, paths);
                     }
                     items.add(item);
                 }

@@ -47,6 +47,7 @@ final class DiscoveryCommands {
 
         /** What was read, once it has been. */
         private ObjectNode described;
+        private java.util.Map<String, Integer> skipped = java.util.Map.of();
 
         void open() {
             opened = in.open(input, false, io(), spec, diagnostics);
@@ -54,6 +55,11 @@ final class DiscoveryCommands {
 
         ObjectNode described() {
             return described != null ? described : describe(opened);
+        }
+
+        /** Files of a folder that were left out, by reason. */
+        java.util.Map<String, Integer> skipped() {
+            return skipped;
         }
 
         /** The records of INPUT, which may be a folder. */
@@ -66,6 +72,7 @@ final class DiscoveryCommands {
             if (folder != null) {
                 var read = in.read(folder, true, spec.commandLine(), diagnostics, observer);
                 described = describe(folder, read);
+                skipped = read.skipped();
                 return read.discovery();
             }
             if (opened == null) {

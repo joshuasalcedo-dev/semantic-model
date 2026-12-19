@@ -47,6 +47,7 @@ public final class JsonData {
                 return;
             }
             if (first != JsonToken.START_ARRAY) {
+                input.hold();
                 Datum value = value(p, limits, diagnostics, cut);
                 if (!cut.happened) {
                     end(p);

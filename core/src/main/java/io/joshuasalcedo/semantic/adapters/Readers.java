@@ -21,10 +21,12 @@ public final class Readers {
      *                   as {@value #DOCUMENT}
      * @param keyed      whether an object whose keys are data is read as the list it is; see {@link Keyed}
      * @param recover    whether JSON that stops too early is read up to its last complete item
+     * @param columns    where the columns of fixed-width text are; null: find them
      */
-    public record Options(Limits limits, Boolean header, String collection, boolean explode, boolean keyed, boolean recover) {
+    public record Options(Limits limits, Boolean header, String collection, boolean explode, boolean keyed, boolean recover,
+                          List<FixedWidth.Column> columns) {
         public Options(Limits limits, Boolean header) {
-            this(limits, header, null, false, false, false);
+            this(limits, header, null, false, false, false, null);
         }
     }
 
@@ -51,6 +53,7 @@ public final class Readers {
         try {
             switch (detected.format()) {
                 case CSV, TSV, DELIMITED -> delimited(input, detected.delimiter(), options, diagnostics, sink);
+                case FIXED_WIDTH -> FixedWidth.read(input, options, diagnostics, sink);
                 case JSONL -> JsonData.lines(input, options.limits(), diagnostics, sink);
                 case JSON -> JsonData.document(input, options, diagnostics, sink);
                 case YAML -> {
@@ -60,7 +63,7 @@ public final class Readers {
                         }
                     }
                 }
-                case XML -> split(XmlData.read(input.readAll(), options.limits()), options, diagnostics, sink);
+                case XML -> XmlData.read(input, options, diagnostics, sink);
                 case KEY_VALUE -> keyValue(input, sink);
                 case TEXT -> text(input, sink);
                 default -> throw new InputException("not-records", "a " + detected.format().id()
@@ -72,7 +75,7 @@ public final class Readers {
             }
         }
         if (input.truncated()) {
-            diagnostics.warning("truncated", "reading stopped at --max-bytes; counts cover only what was read", null);
+            diagnostics.warning("truncated", input.cut() + "; counts cover only what was read", null);
         }
         if (options.collection() != null && selected[0] == 0) {
             throw new InputException("no-collection", "there is no list with items at '" + options.collection()
@@ -110,7 +113,7 @@ public final class Readers {
     }
 
     /** Gives every list of objects reachable without passing through another list, and takes it out of the document. */
-    private static boolean explode(Obj document, String prefix, Map<String, Datum> rest, RecordSink sink) {
+    static boolean explode(Obj document, String prefix, Map<String, Datum> rest, RecordSink sink) {
         for (var field : document.fields().entrySet()) {
             String path = prefix.isEmpty() ? field.getKey() : prefix + "." + field.getKey();
             if (isList(field.getValue())) {
@@ -247,8 +250,11 @@ public final class Readers {
     }
 
     private static boolean looksLikeHeader(DelimitedParser.Row row) {
-        return row.cells().stream().noneMatch(c ->
-                c.text().strip().matches("[+-]?[\\d.,]+|[^@\\s]+@[^@\\s]+\\.\\w+|\\d{4}-\\d\\d-\\d\\d.*"));
+        return row.cells().stream().noneMatch(c -> looksLikeData(c.text().strip()));
+    }
+
+    static boolean looksLikeData(String cell) {
+        return cell.matches("[+-]?[\\d.,]+|[^@\\s]+@[^@\\s]+\\.\\w+|\\d{4}-\\d\\d-\\d\\d.*");
     }
 
     /**

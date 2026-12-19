@@ -16,6 +16,19 @@ import org.junit.jupiter.api.io.TempDir;
 /** Milestone 04: what is suggested, on what evidence, and what stated rules do to it. */
 class InferenceTest {
 
+    @Test
+    void numbersThatNeverRepeatAreAKeyWhateverTheyAreCalled() {
+        for (int records : new int[]{999, 1_000}) {
+            StringBuilder csv = new StringBuilder("fideid,rating\n");
+            for (int i = 0; i < records; i++) {
+                csv.append(100_013 + i * 7).append(',').append(1400 + i % 900).append('\n');
+            }
+            Cli run = Cli.piped(csv.toString(), "infer", "--input-format", "csv");
+            assertEquals(records < 1_000 ? "unique" : "candidateKey", run.item("inferences", "claim",
+                    records < 1_000 ? "unique in this sample" : "could identify a record").get("kind").asText());
+        }
+    }
+
     @TempDir
     Path folder;
 

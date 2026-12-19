@@ -15,10 +15,9 @@ operations: [identify, detect, scan, parse, discover, collections, check, profil
   generate mermaid, generate model, validate value, validate model, validate record, validate schema, compare]
 input:
   transport: argument, file path, folder, or stdin (-)
-  formats: [text, key-value, csv, tsv, delimited, json, jsonl, yaml, xml, sql, model, json-schema, openapi]
+  formats: [text, key-value, csv, tsv, delimited, fixed-width, json, jsonl, yaml, xml, sql, model, json-schema, openapi]
   textFrom: [pdf]
-  maxBytes: 67108864
-  maxRecords: 1000000
+  size: no limit unless --max-bytes or --max-records is given; JSON objects, YAML and PDF are held in memory and stop at 64 MiB
 output:
   transport: stdout, or a file with --output
   schema: schemas/semantic-result-1.schema.json

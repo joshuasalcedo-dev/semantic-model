@@ -134,15 +134,16 @@ INPUT is a file, a folder, inline data, or `-` for stdin. Leave it out to read a
 | Format | Notes |
 | --- | --- |
 | `csv` `tsv` `delimited` | Quoted cells, embedded line breaks, `--delimiter`, `--[no-]header` |
+| `fixed-width` | Columns that are places in the line. They are found when the first line names them; `--columns "id=1-15,name=16-76"` gives or corrects them |
 | `json` `jsonl` `yaml` | An object that holds only lists of records is read as several collections. YAML tags never build objects |
-| `xml` | Attributes and children are fields, repeated children are lists. A DOCTYPE is refused |
+| `xml` | Attributes and children are fields, repeated children are lists. In a large document each repeated element is read as a record. A DOCTYPE is refused |
 | `key-value` | `Label: value` or `label=value`; a blank line starts the next record |
 | `text` | One record per line |
 | `sql` `json-schema` `openapi` `model` | Read as a structure. SQL means CREATE TABLE, CREATE TYPE AS ENUM, CREATE UNIQUE INDEX and ALTER TABLE ADD |
 
 The format comes from the file name, then the content. The result says which (`formatBasis`) and what else it could have been; `--input-format` overrides it. Text is UTF-8 or UTF-16 with a byte order mark; `--encoding` names anything else.
 
-Reading stops at 64 MiB or 1,000,000 records and the result says `truncated`; deeper than 64 levels or more than 2,000 fields is refused. `--max-bytes`, `--max-records`, `--max-depth` and `--max-fields` change that. A malformed record is left out, counted and reported with its line.
+The whole input is read, whatever its size. Only what has to be held in memory stops at 64 MiB: a JSON document that is one object, YAML, and PDF. The result then says `truncated`, or the file is refused. Deeper than 64 levels or more than 2,000 fields is refused. `--max-bytes`, `--max-records`, `--max-depth` and `--max-fields` change that. A malformed record is left out, counted and reported with its line.
 
 ## Collections
 
@@ -161,6 +162,9 @@ A list is a group of like things, so each one is treated as a collection, wherev
 | Severity | Code | What it means |
 | --- | --- | --- |
 | error | `secret` | A key, token or password, with the line it is on |
+| warning | `no-fields` | The input was read as plain text, so nothing is known of its columns |
+| warning | `partial` `rejected` `skipped-files` | Something was not read: the rest of the input, some records, or files |
+| warning | `crossing-value` | A value runs over the edge of its fixed-width column, so the columns may be wrong |
 | warning | `exact-copies` | Records that are there more than once |
 | warning | `repeated-key` | Different records share what looks like their key |
 | warning | `no-match` | Values that are missing from the collection they refer to |

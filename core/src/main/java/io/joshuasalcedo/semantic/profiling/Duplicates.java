@@ -7,7 +7,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.TreeMap;
 
 /**
  * Records that occur more than once. Exact ones hold the same fields with the same text. Suspected ones are equal only
@@ -70,10 +69,10 @@ public final class Duplicates {
             }
             case Datum.Obj o -> {
                 long h = 13;
-                for (var e : new TreeMap<>(o.fields()).entrySet()) {
-                    h = Hashes.mix(h * 31 + Hashes.hash(e.getKey()) * 17 + hash(e.getValue(), relaxed));
+                for (var e : o.fields().entrySet()) { // a sum, because the order of fields means nothing
+                    h += Hashes.mix(Hashes.hash(e.getKey()) * 17 + hash(e.getValue(), relaxed));
                 }
-                yield h;
+                yield Hashes.mix(h);
             }
         };
     }

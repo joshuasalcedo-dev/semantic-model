@@ -87,6 +87,9 @@ public final class Recognizer {
                 "no year", (m, p) -> null));
     }
 
+    /** {@code token=1234}: no pattern above for a secret matches less. */
+    private static final int SHORTEST_SECRET = 10;
+
     private Recognizer() {}
 
     private static String edge(String regex) {
@@ -158,7 +161,15 @@ public final class Recognizer {
 
     /** Whether there is a secret in the text. Much cheaper than {@link #scan} when nothing else matters. */
     public static boolean holdsSecret(String text) {
-        return RULES.stream().filter(r -> r.type() == SemanticType.SECRET).anyMatch(r -> r.scan().matcher(text).find());
+        if (text.length() < SHORTEST_SECRET) {
+            return false;
+        }
+        for (Rule rule : RULES) {
+            if (rule.type() == SemanticType.SECRET && rule.scan().matcher(text).find()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static List<Match> window(String text) {

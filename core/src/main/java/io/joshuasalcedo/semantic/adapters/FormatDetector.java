@@ -32,7 +32,7 @@ public final class FormatDetector {
     private static final Pattern YAML = Pattern.compile("(?m)\\A---\\s*$|^\\s*-\\s+\\S|^[ ]+[\\w-]+:(?:\\s|$)");
     private static final Pattern YAML_LINE = Pattern.compile("\\s*(?:---|#.*|-\\s.*|[\\w\"' -]+:(?:\\s.*)?|[\\w-]+)");
     private static final Pattern YAML_KEY = Pattern.compile("\\s*(?:- )?[\\w\"'-]+:(?:\\s.*)?");
-    private static final Pattern HEADER_CELL = Pattern.compile("[\\p{L}_][\\p{L}\\p{N}_ .\\-/()#%$]{0,60}");
+    static final Pattern HEADER_CELL = Pattern.compile("[\\p{L}_][\\p{L}\\p{N}_ .\\-/()#%$]{0,60}");
 
     private FormatDetector() {}
 
@@ -130,6 +130,9 @@ public final class FormatDetector {
                 return new Detected(c == ',' ? InputFormat.CSV : InputFormat.DELIMITED, "content",
                         List.of(InputFormat.TEXT), c);
             }
+        }
+        if (FixedWidth.detect(head) != null) {
+            return content(InputFormat.FIXED_WIDTH, InputFormat.TEXT);
         }
         List<String> lines = head.lines().filter(l -> !l.isBlank()).limit(200).toList();
         long pairs = lines.stream().filter(l -> KEY_VALUE.matcher(l).matches()).count();

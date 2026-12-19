@@ -40,6 +40,7 @@ semantic infer relationships exports
 semantic generate sql customers.csv --accept-suggestions high
 semantic diff schema-v1.sql schema-v2.sql --fail-on breaking
 semantic profile response.json --collection data.items
+semantic columns report.txt --columns "id=1-15,name=16-76,country=77-"
 ```
 
 ## Reading the answer
@@ -50,6 +51,9 @@ semantic profile response.json --collection data.items
 - Lists stop at 100 items. `total` says how many there were, and `--limit` changes it. `--fields` keeps the answer short.
 - `constraints` were stated by somebody. `inferences` are suggestions from the data that was read. Present them as
   suggestions, with their confidence, and let the user decide what becomes a rule.
+- `no-fields`, `partial`, `rejected`, `skipped-files` and `crossing-value` in `check` mean that something was not read or not
+  understood. Say so first: the rest of the answer does not cover it. If a text file has columns, give them with `--columns`
+  (characters counted from 1) or `--delimiter`.
 - If `sampling.complete` is false, the numbers are about a sample. Say so.
 
 ## Being careful

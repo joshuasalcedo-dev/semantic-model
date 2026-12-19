@@ -32,6 +32,10 @@ import java.util.stream.Stream;
 public final class Folder {
 
     private static final int MAX_FILES = 100_000;
+    /** Files up to this size are read ahead, several at once. A larger one is read when it is its turn, record by record. */
+    private static final long AHEAD = 64L * 1024 * 1024;
+    /** Records that show which fields a file has. */
+    private static final int SHOWN = 1_000;
     private static final double ALIKE = 0.8;
 
     /** @param formats files read, by format; @param skipped files left out, by reason */
@@ -39,7 +43,11 @@ public final class Folder {
 
     private record Entry(String collection, Datum record, long line) {}
 
-    private record Read(Path file, String format, List<Entry> entries, List<Diagnostic> diagnostics, String skipped, long bytes, boolean cut) {}
+    private record Read(Path file, String format, List<Entry> entries, List<Diagnostic> diagnostics, String skipped, long bytes, boolean cut) {
+        static Read later(Path file) {
+            return new Read(file, null, null, null, null, 0, false);
+        }
+    }
 
     private static final class Group {
         private final Set<String> fields;
@@ -85,7 +93,9 @@ public final class Folder {
         Extractors used = format == null ? Extractors.NONE : extractors;
         Folder run = new Folder(folder, options, sample, diagnostics, observer);
         List<Path> files = files(folder);
-        try (Ordered<Path, Read> readers = new Ordered<>(f -> read(f, charset, format, delimiter, options, used), run::take)) {
+        try (Ordered<Path, Read> readers = new Ordered<>(
+                f -> size(f) > AHEAD ? Read.later(f) : read(f, charset, format, delimiter, options, used, null),
+                r -> run.take(r.entries() != null ? r : read(r.file(), charset, format, delimiter, options, used, run)))) {
             for (Path file : files) {
                 if (!run.more) {
                     break;
@@ -120,10 +130,20 @@ public final class Folder {
         return false;
     }
 
+    private static long size(Path file) {
+        try {
+            return Files.size(file);
+        } catch (IOException e) {
+            return 0; // reading it says what is wrong
+        }
+    }
+
+    /** @param run takes the records as they are read, or null to have them in the result */
     private static Read read(Path file, Charset charset, InputFormat format, Character delimiter, Readers.Options options,
-                             Extractors extractors) {
+                             Extractors extractors, Folder run) {
         Diagnostics own = new Diagnostics();
         List<Entry> entries = new ArrayList<>();
+        boolean[] given = new boolean[1];
         try (Input input = Input.file(file.toString(), charset, options.limits().maxBytes(), extractors)) {
             var detected = FormatDetector.detect(input, format, delimiter);
             if (detected.format().isSchema() || detected.format() == InputFormat.TEXT && format == null) {
@@ -132,10 +152,22 @@ public final class Folder {
             }
             Readers.read(input, detected, options, own, (collection, record, line) -> {
                 entries.add(new Entry(collection, record, line));
-                return entries.size() < options.limits().maxRecords();
+                if (run == null) {
+                    return entries.size() < options.limits().maxRecords();
+                }
+                if (entries.size() >= SHOWN) {
+                    run.records(file, entries);
+                    given[0] = true;
+                    entries.clear();
+                }
+                return run.more;
             });
             return new Read(file, detected.format().id(), entries, own.all(), null, input.bytesRead(), input.truncated() || own.count("recovered") > 0);
         } catch (InputException e) {
+            if (run != null && given[0]) { // what came before is profiled already
+                own.warning("unfinished", "reading stopped here: " + e.getMessage(), null);
+                return new Read(file, "unfinished", List.of(), own.all(), null, 0, true);
+            }
             return new Read(file, null, entries, List.of(), switch (e.code()) {
                 case "unsupported" -> "not text (PDF, images, archives and the like)";
                 case "no-collection" -> "no list at --collection";
@@ -152,22 +184,30 @@ public final class Folder {
         formats.merge(file.format(), 1, Integer::sum);
         bytes += file.bytes();
         cut |= file.cut();
-        String path = folder.relativize(file.file()).toString().replace('\\', '/');
-        collector.file(path);
+        String path = path(file.file());
         for (Diagnostic d : file.diagnostics()) {
             if (d.severity() != Diagnostic.Severity.INFO) {
                 diagnostics.add(new Diagnostic(d.severity(), d.code(), d.message(), d.location() == null ? path : path + ", " + d.location()));
             }
         }
+        records(file.file(), file.entries());
+    }
+
+    private String path(Path file) {
+        return folder.relativize(file).toString().replace('\\', '/');
+    }
+
+    private void records(Path file, List<Entry> entries) {
+        collector.file(path(file));
         Map<String, Set<String>> fields = new LinkedHashMap<>();
-        file.entries().stream().limit(1_000).forEach(e -> fields.computeIfAbsent(String.valueOf(e.collection()), k -> new LinkedHashSet<>())
+        entries.stream().limit(SHOWN).forEach(e -> fields.computeIfAbsent(String.valueOf(e.collection()), k -> new LinkedHashSet<>())
                 .addAll(((Datum.Obj) e.record()).fields().keySet()));
         Map<String, String> names = new LinkedHashMap<>();
-        for (Entry e : file.entries()) {
+        for (Entry e : entries) {
             if (!more) {
                 return;
             }
-            String name = names.computeIfAbsent(String.valueOf(e.collection()), k -> group(fields.getOrDefault(k, Set.of()), e.collection(), file.file()));
+            String name = names.computeIfAbsent(String.valueOf(e.collection()), k -> group(fields.getOrDefault(k, Set.of()), e.collection(), file));
             more = collector.accept(name, e.record(), e.line());
         }
     }

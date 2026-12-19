@@ -44,7 +44,7 @@ final class FieldStats {
     private BigDecimal high;
     private String first;
     private String last;
-    private final Map<String, long[]> counts = new LinkedHashMap<>();
+    private final Map<String, Seen> counts = new LinkedHashMap<>();
     private Hashes hashes;
 
     void add(Datum.Leaf leaf) {
@@ -58,8 +58,47 @@ final class FieldStats {
         }
         usable++;
         String text = leaf.text().strip();
+        Seen seen = text.length() <= MAX_KEPT ? counts.get(text) : null;
+        if (seen != null && seen.kind == leaf.kind()) { // the same value again says nothing new about the field
+            seen.count++;
+            tally(seen);
+            return;
+        }
+        Seen value = look(leaf, text);
+        tally(value);
+        track(text, value);
+    }
+
+    /** One value that is kept, how often it came, and what it adds to the counts each time. */
+    private static final class Seen {
+        private final Datum.Kind kind;
+        private final PhysicalType type;
+        private long count = 1;
+        private boolean leadingZero;
+        private boolean numericString;
+        private boolean bigInteger;
+        private boolean dayFirst;
+        private boolean monthFirst;
+
+        Seen(Datum.Kind kind, PhysicalType type) {
+            this.kind = kind;
+            this.type = type;
+        }
+    }
+
+    private void tally(Seen value) {
+        types.merge(value.type, 1L, Long::sum);
+        leadingZeros += value.leadingZero ? 1 : 0;
+        numericStrings += value.numericString ? 1 : 0;
+        bigIntegers += value.bigInteger ? 1 : 0;
+        dayFirst += value.dayFirst ? 1 : 0;
+        monthFirst += value.monthFirst ? 1 : 0;
+    }
+
+    /** Works out what a value is, and widens the ranges to it. */
+    private Seen look(Datum.Leaf leaf, String text) {
         PhysicalType type = Scalars.type(leaf);
-        types.merge(type, 1L, Long::sum);
+        Seen value = new Seen(leaf.kind(), type);
         int length = text.codePointCount(0, text.length());
         minLength = Math.min(minLength, length);
         maxLength = Math.max(maxLength, length);
@@ -69,7 +108,7 @@ final class FieldStats {
                     BigDecimal n = new BigDecimal(text);
                     low = low == null || n.compareTo(low) < 0 ? n : low;
                     high = high == null || n.compareTo(high) > 0 ? n : high;
-                    bigIntegers += type == PhysicalType.INTEGER && length > 18 ? 1 : 0;
+                    value.bigInteger = type == PhysicalType.INTEGER && length > 18;
                 }
             }
             case DATE, TIMESTAMP, TIME -> {
@@ -77,19 +116,16 @@ final class FieldStats {
                 last = last == null || text.compareTo(last) > 0 ? text : last;
             }
             case STRING -> {
-                if (Scalars.hasLeadingZero(text)) {
-                    leadingZeros++;
-                } else if (Scalars.number(text) != null) {
-                    numericStrings++;
-                }
-                dateOrder(text);
+                value.leadingZero = Scalars.hasLeadingZero(text);
+                value.numericString = !value.leadingZero && Scalars.number(text) != null;
+                dateOrder(text, value);
             }
             default -> { }
         }
-        track(text);
+        return value;
     }
 
-    private void dateOrder(String text) {
+    private static void dateOrder(String text, Seen value) {
         if (text.length() > 10 || text.charAt(0) < '0' || text.charAt(0) > '9') {
             return;
         }
@@ -97,18 +133,18 @@ final class FieldStats {
         if (m.matches()) {
             int a = Integer.parseInt(m.group(1));
             int b = Integer.parseInt(m.group(2));
-            dayFirst += a > 12 && a <= 31 && b <= 12 ? 1 : 0;
-            monthFirst += b > 12 && b <= 31 && a <= 12 ? 1 : 0;
+            value.dayFirst = a > 12 && a <= 31 && b <= 12;
+            value.monthFirst = b > 12 && b <= 31 && a <= 12;
         }
     }
 
-    private void track(String text) {
+    private void track(String text, Seen value) {
         String key = text.length() <= MAX_KEPT ? text : text.substring(0, 40) + '\u0000' + Hashes.hash(text);
-        long[] count = counts.get(key);
-        if (count != null) {
-            count[0]++;
+        Seen before = counts.get(key);
+        if (before != null) {
+            before.count++;
         } else if (counts.size() < TRACKED) {
-            counts.put(key, new long[]{1});
+            counts.put(key, value);
         } else {
             if (hashes == null) {
                 hashes = allHashes();
@@ -145,7 +181,7 @@ final class FieldStats {
             return null;
         }
         Hashes there = other.allHashes();
-        return counts.entrySet().stream().filter(e -> !there.contains(Hashes.hash(e.getKey()))).mapToLong(e -> e.getValue()[0]).sum();
+        return counts.entrySet().stream().filter(e -> !there.contains(Hashes.hash(e.getKey()))).mapToLong(e -> e.getValue().count).sum();
     }
 
     /** The commonest values that are kept as text, the most frequent first and ties by value. */
@@ -153,7 +189,7 @@ final class FieldStats {
         Map<String, Long> kept = new java.util.HashMap<>();
         counts.forEach((value, n) -> {
             if (value.indexOf('\u0000') < 0) {
-                kept.put(value, n[0]);
+                kept.put(value, n.count);
             }
         });
         return top(kept, limit);
@@ -256,7 +292,7 @@ final class FieldStats {
                 notes.add("meaning judged on the first " + TYPED + " distinct values");
                 break;
             }
-            long n = e.getValue()[0];
+            long n = e.getValue().count;
             total += n;
             for (Match m : Recognizer.identify(e.getKey())) {
                 if (m.confidence() >= 0.5) {
@@ -292,7 +328,7 @@ final class FieldStats {
     private Map<String, Long> shapes() {
         Map<String, Long> shapes = new java.util.HashMap<>();
         counts.forEach((value, n) -> shapes.merge(value.indexOf('\u0000') >= 0 ? "(long text)" : Scalars.shape(value),
-                n[0], Long::sum));
+                n.count, Long::sum));
         return top(shapes, 5);
     }
 }

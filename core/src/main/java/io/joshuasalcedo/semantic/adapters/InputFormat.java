@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Optional;
 
 public enum InputFormat {
-    TEXT("text"), KEY_VALUE("key-value"), CSV("csv"), TSV("tsv"), DELIMITED("delimited"), JSON("json"), JSONL("jsonl"),
-    YAML("yaml"), XML("xml"), SQL("sql"), MODEL("model"), JSON_SCHEMA("json-schema"), OPENAPI("openapi");
+    TEXT("text"), KEY_VALUE("key-value"), CSV("csv"), TSV("tsv"), DELIMITED("delimited"), FIXED_WIDTH("fixed-width"), JSON("json"),
+    JSONL("jsonl"), YAML("yaml"), XML("xml"), SQL("sql"), MODEL("model"), JSON_SCHEMA("json-schema"), OPENAPI("openapi");
 
     private final String id;
 

@@ -37,6 +37,7 @@ public final class Checker implements Observer {
 
     private final Map<Place, Secret> secrets = new HashMap<>();
     private final List<Finding> findings = new ArrayList<>();
+    private final List<Finding> unread = new ArrayList<>();
 
     @Override
     public void record(String collection, Datum record, String file, long line) {
@@ -63,9 +64,22 @@ public final class Checker implements Observer {
         }
     }
 
+    /** Notes something that was not read or not understood, which the records cannot show. Without it silence would look like good news. */
+    public void unread(String code, String message, long count) {
+        unread.add(new Finding(Severity.WARNING, code, "", null, message, count, List.of()));
+    }
+
     /** What was found, the worst first and otherwise in the order of the input. */
     public List<Finding> findings(Discovery.Result read) {
         findings.clear();
+        findings.addAll(unread);
+        if (read.sampling().method().equals("truncated")) {
+            add(Severity.WARNING, "partial", "", null, "only a part of the input was read; nothing is known of the rest", read.sampling().read());
+        }
+        if (read.rejected() > 0) {
+            add(Severity.WARNING, "rejected", "", null, read.rejected() == 1 ? "1 record could not be read and is left out"
+                    : read.rejected() + " records could not be read and are left out", read.rejected());
+        }
         Links links = Inferencer.links(read, "record");
         read.collections().forEach((name, profile) -> {
             copies(name, profile);

@@ -1,6 +1,7 @@
 package io.joshuasalcedo.semantic.cli;
 
 import io.joshuasalcedo.semantic.adapters.Diagnostics;
+import io.joshuasalcedo.semantic.adapters.FixedWidth;
 import io.joshuasalcedo.semantic.adapters.FormatDetector;
 import io.joshuasalcedo.semantic.adapters.Input;
 import io.joshuasalcedo.semantic.adapters.InputFormat;
@@ -16,6 +17,7 @@ import java.nio.charset.UnsupportedCharsetException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.util.List;
 import picocli.CommandLine;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
@@ -56,6 +58,10 @@ final class InputOptions {
     @Option(names = "--header", negatable = true, description = "Whether the first row of delimited text holds names.")
     Boolean header;
 
+    @Option(names = "--columns", paramLabel = "LIST",
+            description = "Where the columns of fixed-width text are, counted from 1, such as id=1-15,name=16-76,note=77-.")
+    String columns;
+
     @Option(names = "--encoding", paramLabel = "NAME", description = "Encoding of a file or stdin (default UTF-8, or its byte order mark).")
     String encoding;
 
@@ -73,11 +79,11 @@ final class InputOptions {
             description = "head: the first N. reservoir: N spread evenly, the same ones every run (default ${DEFAULT-VALUE}).")
     SampleMethod sampleMethod;
 
-    @Option(names = "--max-bytes", paramLabel = "N", defaultValue = "67108864", description = "Stop reading after N bytes (default 64 MiB).")
-    long maxBytes;
+    @Option(names = "--max-bytes", paramLabel = "N", description = "Stop reading after N bytes (default: read all of it).")
+    long maxBytes = Limits.NONE;
 
-    @Option(names = "--max-records", paramLabel = "N", defaultValue = "1000000", description = "Stop after N records (default ${DEFAULT-VALUE}).")
-    long maxRecords;
+    @Option(names = "--max-records", paramLabel = "N", description = "Stop after N records (default: read all of them).")
+    long maxRecords = Limits.NONE;
 
     @Option(names = "--max-depth", paramLabel = "N", defaultValue = "64", description = "Deepest nesting accepted, up to 200 (default ${DEFAULT-VALUE}).")
     int maxDepth;
@@ -97,12 +103,25 @@ final class InputOptions {
 
     /** Records as they are written. */
     Readers.Options readers(CommandLine command) {
-        return new Readers.Options(limits(command), header, collection, false, false, recover);
+        return new Readers.Options(limits(command), header, collection, false, false, recover, columns(command));
     }
 
     /** @param explode whether the lists in a single document are collections of their own */
     Readers.Options collections(CommandLine command, boolean explode) {
-        return new Readers.Options(limits(command), header, collection, explode, true, recover);
+        return new Readers.Options(limits(command), header, collection, explode, true, recover, columns(command));
+    }
+
+    /** The most records a command may keep in memory itself. */
+    long held() {
+        return maxRecords == Limits.NONE ? Limits.DEFAULT.maxRecords() : maxRecords;
+    }
+
+    private List<FixedWidth.Column> columns(CommandLine command) {
+        try {
+            return columns == null ? null : FixedWidth.columns(columns);
+        } catch (IllegalArgumentException e) {
+            throw new ParameterException(command, "--columns: " + e.getMessage());
+        }
     }
 
     /** The folder INPUT names, or null when it is anything else. */
@@ -124,6 +143,13 @@ final class InputOptions {
     }
 
     private InputFormat requested(CommandLine command) {
+        if (columns != null) {
+            if (format != null && InputFormat.of(format).orElse(null) != InputFormat.FIXED_WIDTH || delimiter != null) {
+                throw new ParameterException(command, "--columns is for fixed-width text; leave out --delimiter and any other --input-format");
+            }
+            columns(command);
+            return InputFormat.FIXED_WIDTH;
+        }
         return format == null ? null : InputFormat.of(format).orElseThrow(() ->
                 new ParameterException(command, "unknown input format '" + format + "'; one of " + String.join(", ", InputFormat.ids())));
     }

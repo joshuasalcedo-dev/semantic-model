@@ -82,7 +82,7 @@ final class ModelSource {
     private static SemanticModel values(InputOptions.Opened opened, InputOptions in, String name, CommandSpec spec, Diagnostics diagnostics) {
         List<String> lines = new ArrayList<>();
         boolean[] stopped = new boolean[1];
-        long most = Math.min(in.maxRecords, in.sample == null ? Long.MAX_VALUE : in.sample);
+        long most = Math.min(in.held(), in.sample == null ? Long.MAX_VALUE : in.sample);
         Readers.read(opened.input(), opened.format(), in.readers(spec.commandLine()), diagnostics, (c, record, line) -> {
             if (lines.size() >= most) {
                 stopped[0] = true;

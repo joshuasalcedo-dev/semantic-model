@@ -30,6 +30,8 @@ public final class Inferencer {
     private static final int MAX_ENUM = 25;
     /** Share of different records with a value of their own from which the others look like mistakes. */
     private static final double NEARLY = 0.95;
+    /** Whole numbers that never repeat in this many records are numbers somebody gave out, whatever the field is called. */
+    private static final int BEYOND_CHANCE = 1_000;
     private static final Set<String> KEY_NAMES = Set.of("id", "uuid", "guid", "key", "code", "number", "no", "sku",
             "ref", "reference");
 
@@ -254,6 +256,7 @@ public final class Inferencer {
         boolean named = Names.snake(name).matches("(?:.*_)?(?:id|uuid|guid|key|code|number|no|sku|ref|reference)");
         boolean shaped = p.type() == PhysicalType.UUID || p.semanticType() == SemanticType.BUSINESS_ID
                 || p.leadingZeros() == o.usable();
+        boolean counted = complete && p.type() == PhysicalType.INTEGER && o.usable() >= BEYOND_CHANCE;
         List<Evidence> evidence = new ArrayList<>(List.of(Evidence.of("distinct", p.distinct() + " in " + o.usable()),
                 Evidence.of("usable", o.usable() + " of " + o.observations()),
                 Evidence.of("named like a key", named), Evidence.of("shaped like a key", shaped)));
@@ -262,10 +265,10 @@ public final class Inferencer {
             evidence.add(Evidence.of("exact copies", same));
             limits.add("the records that are exact copies have to be removed first");
         }
-        if (all && (named || shaped)) {
+        if (all && (named || shaped || counted)) {
             limits.addFirst(sampled("unique in this sample; only its owner can say it is a key"));
             inferences.add(new Inference("candidateKey", entity, List.of(name), List.of(), "could identify a record",
-                    Confidence.of(named && shaped ? 1 : 0.85, o.usable()), evidence,
+                    Confidence.of(named && shaped ? 1 : named || shaped ? 0.85 : 0.7, o.usable()), evidence,
                     limits));
         } else {
             limits.addFirst(sampled("uniqueness here may be chance and does not make it a business key"));

@@ -16,7 +16,8 @@ You check data with the offline command `semantic` and report what matters. You 
    semantic infer relationships FOLDER
    ```
 
-3. Report in this order: what stops the use of the data, what should be fixed, what is good to know. Give the field, the
+3. If `check` reports `no-fields`, `partial`, `rejected`, `skipped-files` or `crossing-value`, say first what was not covered.
+   Then report in this order: what stops the use of the data, what should be fixed, what is good to know. Give the field, the
    count and the place for each. Say what each one would break, such as an import, a join or a total.
 4. Suggest one next step.
 

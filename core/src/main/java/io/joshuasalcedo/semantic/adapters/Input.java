@@ -34,6 +34,7 @@ public final class Input implements AutoCloseable {
     private final String head;
     private final Extracted extracted;
     private boolean opened;
+    private boolean held;
 
     /**
      * How the text was got out of a file that is not text.
@@ -125,7 +126,7 @@ public final class Input implements AutoCloseable {
 
     private static Input extract(TextExtractor extractor, String source, String name, InputStream content, long maxBytes) throws IOException {
         try (content) {
-            Bounded bounded = new Bounded(content, maxBytes);
+            Bounded bounded = new Bounded(content, maxBytes == Limits.NONE ? Limits.MAX_DOCUMENT_CHARS : maxBytes);
             TextExtractor.Extraction found;
             try {
                 found = extractor.extract(bounded, Limits.MAX_DOCUMENT_CHARS);
@@ -140,12 +141,12 @@ public final class Input implements AutoCloseable {
                         + " part(s) and no text; if they are scans, they need text recognition (OCR) first");
             }
             return new Input(source, name, new ByteArrayInputStream(found.text().getBytes(StandardCharsets.UTF_8)), StandardCharsets.UTF_8,
-                    Long.MAX_VALUE, new Extracted(extractor.id(), found.parts(), found.withoutText(), bounded.count));
+                    Limits.NONE, new Extracted(extractor.id(), found.parts(), found.withoutText(), bounded.count));
         }
     }
 
     private static InputException tooLarge() {
-        return new InputException("too-large", "the file is over --max-bytes and cannot be read in part");
+        return new InputException("too-large", "the file cannot be read in part and is over --max-bytes, which is 64 MiB here unless it is given");
     }
 
     /** How its text was got out, or null when the input is text itself. */
@@ -170,6 +171,20 @@ public final class Input implements AutoCloseable {
 
     public boolean truncated() {
         return bounded.truncated;
+    }
+
+    /** For a document that is held in memory: stops at a size that fits, unless the caller chose one. */
+    void hold() {
+        if (bounded.max == Limits.NONE) {
+            bounded.max = Limits.MAX_DOCUMENT_CHARS;
+            held = true;
+        }
+    }
+
+    /** Why there was more than was read. */
+    String cut() {
+        return held ? "reading stopped at 64 MiB, because this document has to be held in memory (--max-bytes allows more)"
+                : "reading stopped at --max-bytes";
     }
 
     public long bytesRead() {
@@ -231,7 +246,7 @@ public final class Input implements AutoCloseable {
 
     /** Ends the stream at the limit and remembers that there was more. */
     private static final class Bounded extends FilterInputStream {
-        private final long max;
+        private long max;
         private long count;
         private boolean truncated;
 

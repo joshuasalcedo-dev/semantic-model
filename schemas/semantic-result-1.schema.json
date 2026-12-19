@@ -2154,7 +2154,7 @@
                     "code": {
                       "enum": [
                         "secret",
-                        "exact-copies",
+                        "exact-copies", "no-fields", "partial", "rejected", "skipped-files", "crossing-value",
                         "suspected-copies",
                         "repeated-key",
                         "no-match",
